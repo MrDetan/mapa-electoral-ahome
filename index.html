@@ -455,19 +455,49 @@
           </div>
         </div>
 
+        <details class="metrics-guide" open>
+          <summary class="metrics-guide-summary">
+            <span><i class="ph-bold ph-info"></i> ¿Qué significa cada estadística y cómo se calcula la Prioridad?</span>
+            <span class="guide-toggle-hint">Ocultar / Mostrar</span>
+          </summary>
+          <div class="metrics-guide-grid">
+            <div class="guide-cell">
+              <span class="guide-term">Índice de Prioridad (0 – 100)</span>
+              <p>Puntaje compuesto para decidir dónde concentrar brigadas y recursos. Pondera tres factores:</p>
+              <div class="guide-weights">
+                <span><strong>45% Competitividad:</strong> Mayor puntaje cuanto más cerrado fue el margen (0% a &lt;25%).</span>
+                <span><strong>35% Abstencionismo:</strong> Premia secciones con mayor bolsa bruta de electores que no votaron.</span>
+                <span><strong>20% Tamaño de Padrón:</strong> Da mayor peso a secciones con más Lista Nominal.</span>
+              </div>
+            </div>
+            <div class="guide-cell">
+              <span class="guide-term">Margen (%)</span>
+              <p>Diferencia porcentual entre el 1.º y el 2.º lugar de la sección (<code>|% 1.º - % 2.º|</code>). Clasifica a la sección como <strong>Bisagra</strong> (&lt;5%), <strong>Competida</strong> (5–12%) o <strong>Bastión</strong> (≥12%).</p>
+            </div>
+            <div class="guide-cell">
+              <span class="guide-term">Participación % y Abstención</span>
+              <p><strong>Participación %:</strong> Votos en casillas ordinarias divididos entre la Lista Nominal (excluye casillas especiales de tránsito). <strong>Abstención:</strong> Ciudadanos en padrón que no votaron en 2024.</p>
+            </div>
+            <div class="guide-cell">
+              <span class="guide-term">Lista Nominal (LN) y DL</span>
+              <p><strong>Lista Nominal:</strong> Total de ciudadanos con credencial vigente registrados en esa sección (Catálogo INE 2024). <strong>DL:</strong> Distrito Local (03, 04 o 05).</p>
+            </div>
+          </div>
+        </details>
+
         <div class="data-table-wrap">
           <table class="data-table">
             <thead>
               <tr>
                 <th>Secc.</th>
                 <th>Colonia / Localidad</th>
-                <th class="num">DL</th>
-                <th class="num">Lista Nom.</th>
-                <th class="num">Part. %</th>
-                <th class="num">Abstención</th>
-                <th class="num">Margen</th>
-                <th class="num">Prioridad</th>
-                <th class="num">Ganador</th>
+                <th class="num" title="Distrito Local (03, 04 o 05)">DL</th>
+                <th class="num" title="Ciudadanos con credencial vigente en la sección (INE 2024)">Lista Nom.</th>
+                <th class="num" title="Votos ordinarios / Lista Nominal">Part. %</th>
+                <th class="num" title="Electores en Lista Nominal que no votaron en 2024">Abstención</th>
+                <th class="num" title="Diferencia porcentual entre 1.º y 2.º lugar">Margen</th>
+                <th class="num" title="Índice 0–100: 45% competitividad + 35% abstención + 20% padrón">Prioridad</th>
+                <th class="num" title="Fuerza con más votos en 2024">Ganador</th>
                 <th class="num">Acción</th>
               </tr>
             </thead>
