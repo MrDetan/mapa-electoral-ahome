@@ -948,7 +948,8 @@ body {
   color: var(--text-primary);
 }
 
-.basemap-btn.active {
+.basemap-btn.active,
+.map-chip.active {
   background: var(--accent);
   color: #ffffff;
 }

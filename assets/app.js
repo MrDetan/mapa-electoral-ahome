@@ -48,6 +48,7 @@
     prioQuery: "",
     actasQuery: "",
     actasFilter: "ALL",
+    onlyMochis: false,
     activeView: "mapa",
     map: null,
     geoLayer: null,
@@ -182,6 +183,7 @@
   }
 
   function matchesFilters(props, m) {
+    if (state.onlyMochis && props.localidad !== "Los Mochis") return false;
     if (state.dl !== "ALL" && String(props.distrito_local) !== state.dl) return false;
     if (state.tipo !== "ALL" && props.tipo_seccion !== state.tipo) return false;
 
@@ -194,7 +196,7 @@
   }
 
   function isUnfilteredFullMunicipality() {
-    return state.dl === "ALL" && state.tipo === "ALL" && state.focus === "ALL";
+    return !state.onlyMochis && state.dl === "ALL" && state.tipo === "ALL" && state.focus === "ALL";
   }
 
   function styleFeature(feature) {
@@ -966,6 +968,13 @@
   }
 
   function selectSection(secId, fly = false) {
+    const targetProps = state.propsBySeccion.get(secId);
+    if (state.onlyMochis && targetProps && targetProps.localidad !== "Los Mochis") {
+      state.onlyMochis = false;
+      document.getElementById("btn-zoom-mochis").classList.remove("active");
+      document.getElementById("btn-zoom-ahome").classList.add("active");
+      syncMapPolygonVisibility();
+    }
     state.selectedSeccion = secId;
     if (state.geoLayer) {
       state.geoLayer.setStyle(styleFeature);
@@ -987,7 +996,22 @@
     }
   }
 
+  function syncMapPolygonVisibility() {
+    if (!state.geoLayer) return;
+    for (const [sec, lyr] of state.layerBySeccion.entries()) {
+      const props = state.propsBySeccion.get(sec);
+      const show = !state.onlyMochis || (props && props.localidad === "Los Mochis");
+      const has = state.geoLayer.hasLayer(lyr);
+      if (show && !has) {
+        state.geoLayer.addLayer(lyr);
+      } else if (!show && has) {
+        state.geoLayer.removeLayer(lyr);
+      }
+    }
+  }
+
   function refreshAll() {
+    syncMapPolygonVisibility();
     if (state.geoLayer) {
       state.geoLayer.setStyle(styleFeature);
       state.geoLayer.eachLayer((lyr) => {
@@ -1218,6 +1242,10 @@
       document.getElementById("intel-panel").classList.remove("open");
       document.getElementById("btn-mobile-panel").setAttribute("aria-expanded", "false");
       if (wasOnMap && state.map) {
+        state.onlyMochis = false;
+        document.getElementById("btn-zoom-mochis").classList.remove("active");
+        document.getElementById("btn-zoom-ahome").classList.add("active");
+        refreshAll();
         state.map.setView([25.81, -108.99], 12);
       }
     });
@@ -1287,12 +1315,20 @@
       refreshAll();
     });
 
-    // Zoom rápido a Los Mochis vs Todo Ahome
+    // Zoom rápido a Los Mochis (oculta secciones fuera de Los Mochis) vs Todo Ahome
     document.getElementById("btn-zoom-mochis").addEventListener("click", () => {
+      state.onlyMochis = true;
+      document.getElementById("btn-zoom-mochis").classList.add("active");
+      document.getElementById("btn-zoom-ahome").classList.remove("active");
+      refreshAll();
       state.map.flyTo([25.792, -108.995], 13, { duration: 0.6 });
     });
 
     document.getElementById("btn-zoom-ahome").addEventListener("click", () => {
+      state.onlyMochis = false;
+      document.getElementById("btn-zoom-mochis").classList.remove("active");
+      document.getElementById("btn-zoom-ahome").classList.add("active");
+      refreshAll();
       if (state.fullBounds) {
         state.map.flyToBounds(state.fullBounds, { padding: [20, 20], duration: 0.6 });
       }
