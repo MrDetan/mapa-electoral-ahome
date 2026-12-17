@@ -6,10 +6,10 @@
   <title>Inteligencia Electoral Ahome 2024 — Mapa Seccional</title>
   <meta name="description" content="Mapa interactivo de calor por sección electoral del municipio de Ahome, Sinaloa. Resultados oficiales Ayuntamiento 2024, competitividad, abstencionismo y prioridad territorial." />
 
-  <!-- Tipografía: Outfit (UI) + JetBrains Mono (cifras tabulares) -->
+  <!-- Tipografía: Space Grotesk (estructura táctica) + JetBrains Mono (telemetría tabular) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Iconografía: Phosphor Icons -->
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
@@ -26,6 +26,8 @@
   <link rel="stylesheet" href="./assets/styles.css" />
 </head>
 <body>
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="scanlines-overlay" aria-hidden="true"></div>
   <div class="app-shell">
     <!-- Barra superior -->
     <header class="topbar">
@@ -34,7 +36,7 @@
           <i class="ph-bold ph-polygon"></i>
         </div>
         <div>
-          <h1 class="brand-title">Atlas Electoral Ahome <span class="badge-year">2024</span></h1>
+          <h1 class="brand-title">Atlas Electoral Ahome <span class="badge-year">[ MUN-001 // 2024 ]</span></h1>
           <p class="brand-subtitle">Presidencia Municipal · Análisis Territorial por Sección Electoral (IEES / INE)</p>
         </div>
       </div>
@@ -179,8 +181,8 @@
           </div>
 
           <div class="basemap-control">
-            <button type="button" class="basemap-btn active" data-basemap="osm" title="OpenStreetMap 100% libre y gratuito">OSM</button>
-            <button type="button" class="basemap-btn" data-basemap="light" title="Mapa base claro">Claro</button>
+            <button type="button" class="basemap-btn active" data-basemap="dark" title="Mapa base oscuro táctico">Oscuro</button>
+            <button type="button" class="basemap-btn" data-basemap="osm" title="OpenStreetMap 100% libre y gratuito">OSM</button>
             <button type="button" class="basemap-btn" data-basemap="satellite" title="Imagen satelital">Satélite</button>
             <button type="button" class="basemap-btn" data-basemap="none" title="Solo polígonos vectoriales propios (cero servidores externos)">Vector</button>
             <div class="opacity-wrap" title="Opacidad del color de las secciones">

@@ -201,10 +201,10 @@
 
     if (!active) {
       return {
-        fillColor: "#CBD5E1",
-        fillOpacity: 0.08,
-        color: "#94A3B8",
-        weight: 0.5,
+        fillColor: "#1e293b",
+        fillOpacity: 0.14,
+        color: "#334155",
+        weight: 0.45,
         opacity: 0.25,
       };
     }
@@ -212,9 +212,9 @@
     return {
       fillColor: getFeatureColor(props, m),
       fillOpacity: isSelected ? Math.min(0.95, state.opacity + 0.14) : state.opacity,
-      color: isSelected ? "#0F172A" : "#334155",
-      weight: isSelected ? 2.6 : 0.75,
-      opacity: isSelected ? 1 : 0.55,
+      color: isSelected ? "#ECEEF0" : "#0B0C0D",
+      weight: isSelected ? 2.6 : 0.85,
+      opacity: isSelected ? 1 : 0.75,
     };
   }
 
@@ -820,8 +820,8 @@
 
         const isMor = m.ganador === "morena";
         const isOpo = m.ganador === "oposicion";
-        const pillBg = isMor ? "#FCE8EE" : isOpo ? "#DBEAFE" : "#FEF3C7";
-        const pillCol = isMor ? "#8B1E3F" : isOpo ? "#1D4ED8" : "#92400E";
+        const pillBg = isMor ? "rgba(139, 30, 63, 0.28)" : isOpo ? "rgba(29, 78, 216, 0.28)" : "rgba(217, 119, 6, 0.25)";
+        const pillCol = isMor ? "#FDA4AF" : isOpo ? "#93C5FD" : "#FCD34D";
         const pillTxt = isMor ? "MOR" : isOpo ? "COAL" : m.ganador === "EMPATE" ? "EMP" : "ANUL";
 
         const selClass = state.selectedSeccion === props.seccion ? "selected-row" : "";
@@ -1027,8 +1027,8 @@
         .map(({ p }) => {
           const m = getActiveMetrics(p);
           const isMor = m.ganador === "morena";
-          const bg = isMor ? "#FCE8EE" : "#DBEAFE";
-          const col = isMor ? "#8B1E3F" : "#1D4ED8";
+          const bg = isMor ? "rgba(139, 30, 63, 0.28)" : "rgba(29, 78, 216, 0.28)";
+          const col = isMor ? "#FDA4AF" : "#93C5FD";
           const lbl = (PARTY_INFO[m.ganador] || {}).short || m.ganador;
           return `
             <button type="button" class="search-item" data-sec="${p.seccion}">
@@ -1073,14 +1073,14 @@
     map.getPane("labels").style.zIndex = 450;
     map.getPane("labels").style.pointerEvents = "none";
 
-    state.basemaps.osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (Libre, sin API)',
+    state.basemaps.dark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
+      subdomains: "abcd",
       maxZoom: 19,
     });
 
-    state.basemaps.light = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
-      subdomains: "abcd",
+    state.basemaps.osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (Libre, sin API)',
       maxZoom: 19,
     });
 
@@ -1092,13 +1092,14 @@
       }
     );
 
-    state.labelsOverlay = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png", {
+    state.labelsOverlay = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png", {
       subdomains: "abcd",
       maxZoom: 19,
       pane: "labels",
     });
 
-    state.basemaps.osm.addTo(map);
+    state.basemaps.dark.addTo(map);
+    state.labelsOverlay.addTo(map);
     state.map = map;
   }
 
@@ -1182,7 +1183,7 @@
         if (target !== "none" && state.basemaps[target]) {
           state.basemaps[target].addTo(state.map);
         }
-        if (target === "light" || target === "satellite") {
+        if (target === "dark" || target === "satellite") {
           state.labelsOverlay.addTo(state.map);
         }
       });
@@ -1341,7 +1342,7 @@
             mouseover: (e) => {
               const l = e.target;
               if (state.selectedSeccion !== props.seccion) {
-                l.setStyle({ weight: 2.0, color: "#0F172A", opacity: 0.95 });
+                l.setStyle({ weight: 2.2, color: "#EF4444", opacity: 1 });
               }
             },
             mouseout: (e) => {
