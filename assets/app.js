@@ -1,0 +1,1211 @@
+/* global L */
+(() => {
+  "use strict";
+
+  const PARTY_INFO = {
+    morena: { short: "MORENA", name: "Gerardo Vargas Landeros", label: "Morena", color: "#8B1E3F" },
+    oposicion: { short: "PAN-PRI-PRD-PAS", name: "José Domingo Vázquez Márquez", label: "Fuerza y Corazón por Sinaloa", color: "#1D4ED8" },
+    pan: { short: "PAN (solo)", name: "Boleta individual PAN", label: "Partido Acción Nacional", color: "#1E40AF" },
+    pri: { short: "PRI (solo)", name: "Boleta individual PRI", label: "Partido Revolucionario Institucional", color: "#0F766E" },
+    pas: { short: "PAS (solo)", name: "Boleta individual PAS", label: "Partido Sinaloense", color: "#0284C7" },
+    prd: { short: "PRD (solo)", name: "Boleta individual PRD", label: "Partido de la Revolución Democrática", color: "#CA8A04" },
+    mc: { short: "MC", name: "Héctor Álvarez Ortiz", label: "Movimiento Ciudadano", color: "#EA580C" },
+    pvem: { short: "PVEM", name: "Rosa Margarita Velázquez Valdez", label: "Partido Verde (PVEM)", color: "#15803D" },
+    pt: { short: "PT", name: "Dolores Margarita Paino Villegas", label: "Partido del Trabajo (PT)", color: "#DC2626" },
+    pes: { short: "PES", name: "Maribel Flores Islas", label: "Encuentro Solidario (PES)", color: "#6D28D9" },
+    EMPATE: { short: "EMPATE", name: "Empate técnico", label: "Empate en 1.º lugar", color: "#D97706" },
+    SIN_VOTOS: { short: "ANULADA", name: "Casilla anulada", label: "Sin votación válida", color: "#94A3B8" },
+  };
+
+  const PARTY_RAMPS = {
+    morena: ["#FCE8EE", "#F4B8C8", "#D96B8A", "#B03058", "#6E132F"],
+    oposicion: ["#DBEAFE", "#93C5FD", "#3B82F6", "#1D4ED8", "#1E3A8A"],
+    pan: ["#DBEAFE", "#93C5FD", "#3B82F6", "#1D4ED8", "#1E3A8A"],
+    pri: ["#CCFBF1", "#5EEAD4", "#14B8A6", "#0F766E", "#134E4A"],
+    pas: ["#E0F2FE", "#7DD3FC", "#0EA5E9", "#0369A1", "#0C4A6E"],
+    prd: ["#FEF9C3", "#FDE047", "#EAB308", "#CA8A04", "#854D0E"],
+    mc: ["#FFEDD5", "#FDBA74", "#FB923C", "#EA580C", "#9A3412"],
+    pvem: ["#DCFCE7", "#86EFAC", "#22C55E", "#15803D", "#14532D"],
+    pt: ["#FEE2E2", "#FCA5A5", "#EF4444", "#B91C1C", "#7F1D1D"],
+    pes: ["#EDE9FE", "#C4B5FD", "#8B5CF6", "#6D28D9", "#4C1D95"],
+  };
+
+  const fmtInt = new Intl.NumberFormat("es-MX");
+  const fmtPct = (n) => `${Number(n || 0).toFixed(1)}%`;
+
+  const state = {
+    geojson: null,
+    resumen: null,
+    mode: "computo", // "computo" | "post_tesin"
+    layer: "ganador", // "ganador" | "competitividad" | "prioridad" | "abstencion" | "participacion" | "fuerza" | "padron"
+    party: "morena",
+    dl: "ALL",
+    tipo: "ALL",
+    focus: "ALL",
+    opacity: 0.74,
+    selectedSeccion: null,
+    rankingSort: "prioridad",
+    map: null,
+    geoLayer: null,
+    layerBySeccion: new Map(),
+    propsBySeccion: new Map(),
+    basemaps: {},
+    labelsOverlay: null,
+    fullBounds: null,
+  };
+
+  function getActiveMetrics(props) {
+    if (state.mode === "post_tesin" && props.post_tesin) {
+      return {
+        votos: props.post_tesin.votos,
+        ganador: props.post_tesin.ganador,
+        segundo: props.post_tesin.segundo,
+        pct_morena: props.post_tesin.pct_morena,
+        pct_oposicion: props.post_tesin.pct_oposicion,
+        pct_mc: props.post_tesin.pct_mc,
+        pct_pvem: props.post_tesin.pct_pvem,
+        pct_pt: props.post_tesin.pct_pt,
+        pct_pes: props.post_tesin.pct_pes,
+        pct_nulos: props.post_tesin.pct_nulos,
+        margen_votos: props.post_tesin.margen_votos,
+        margen_pct: props.post_tesin.margen_pct,
+        ventaja_morena_pct: props.post_tesin.ventaja_morena_pct,
+        participacion_pct: props.post_tesin.participacion_pct,
+        abstencion_pct: props.post_tesin.abstencion_pct,
+        abstencion_votos: props.post_tesin.abstencion_votos,
+        clasificacion: props.post_tesin.clasificacion,
+      };
+    }
+    return {
+      votos: props.votos,
+      ganador: props.ganador,
+      segundo: props.segundo,
+      pct_morena: props.pct_morena,
+      pct_oposicion: props.pct_oposicion,
+      pct_mc: props.pct_mc,
+      pct_pvem: props.pct_pvem,
+      pct_pt: props.pct_pt,
+      pct_pes: props.pct_pes,
+      pct_nulos: props.pct_nulos,
+      margen_votos: props.margen_votos,
+      margen_pct: props.margen_pct,
+      ventaja_morena_pct: props.ventaja_morena_pct,
+      participacion_pct: props.participacion_pct,
+      abstencion_pct: props.abstencion_pct,
+      abstencion_votos: props.abstencion_votos,
+      clasificacion: props.clasificacion,
+    };
+  }
+
+  function getPartyShare(votos, partyKey) {
+    if (!votos || !votos.total) return 0;
+    return ((votos[partyKey] || 0) / votos.total) * 100;
+  }
+
+  function getPartyBreaks(partyKey) {
+    if (partyKey === "morena" || partyKey === "oposicion") {
+      return [25, 35, 45, 55];
+    }
+    if (partyKey === "pan" || partyKey === "pri") {
+      return [8, 15, 22, 30];
+    }
+    if (partyKey === "pas" || partyKey === "mc") {
+      return [3, 6, 10, 15];
+    }
+    return [1.5, 3, 5, 8];
+  }
+
+  function pickRampColor(val, breaks, ramp) {
+    if (val < breaks[0]) return ramp[0];
+    if (val < breaks[1]) return ramp[1];
+    if (val < breaks[2]) return ramp[2];
+    if (val < breaks[3]) return ramp[3];
+    return ramp[4];
+  }
+
+  function getFeatureColor(props, m) {
+    if (m.votos.total === 0 && state.layer !== "padron") {
+      return "#CBD5E1";
+    }
+
+    switch (state.layer) {
+      case "ganador": {
+        if (m.ganador === "EMPATE") return "#D97706";
+        if (m.ganador === "morena") {
+          if (m.margen_pct >= 20) return "#6E132F";
+          if (m.margen_pct >= 10) return "#9E2248";
+          if (m.margen_pct >= 5) return "#CF5C7E";
+          return "#ECA4B8";
+        }
+        if (m.ganador === "oposicion") {
+          if (m.margen_pct >= 20) return "#1E3A8A";
+          if (m.margen_pct >= 10) return "#1D4ED8";
+          if (m.margen_pct >= 5) return "#60A5FA";
+          return "#93C5FD";
+        }
+        return (PARTY_INFO[m.ganador] && PARTY_INFO[m.ganador].color) || "#64748B";
+      }
+      case "competitividad": {
+        const mg = m.margen_pct;
+        if (mg < 2.5) return "#991B1B";
+        if (mg < 5.0) return "#EA580C";
+        if (mg < 10.0) return "#F59E0B";
+        if (mg < 18.0) return "#FDE68A";
+        return "#E2E8F0";
+      }
+      case "prioridad": {
+        const p = props.indice_prioridad;
+        return pickRampColor(p, [38, 50, 62, 72], ["#DCFCE7", "#86EFAC", "#10B981", "#047857", "#064E3B"]);
+      }
+      case "abstencion": {
+        return pickRampColor(m.abstencion_pct, [36, 43, 50, 57], ["#FFEDD5", "#FED7AA", "#FB923C", "#C2410C", "#7C2D12"]);
+      }
+      case "participacion": {
+        return pickRampColor(m.participacion_pct, [45, 52, 58, 65], ["#F1F5F9", "#CCFBF1", "#5EEAD4", "#0D9488", "#115E59"]);
+      }
+      case "fuerza": {
+        const pct = getPartyShare(m.votos, state.party);
+        const breaks = getPartyBreaks(state.party);
+        const ramp = PARTY_RAMPS[state.party] || PARTY_RAMPS.morena;
+        return pickRampColor(pct, breaks, ramp);
+      }
+      case "padron": {
+        return pickRampColor(props.lista_nominal, [400, 700, 1000, 1400], ["#F1F5F9", "#CBD5E1", "#94A3B8", "#475569", "#0F172A"]);
+      }
+      default:
+        return "#64748B";
+    }
+  }
+
+  function matchesFilters(props, m) {
+    if (state.dl !== "ALL" && String(props.distrito_local) !== state.dl) return false;
+    if (state.tipo !== "ALL" && props.tipo_seccion !== state.tipo) return false;
+
+    if (state.focus === "BISAGRA" && !(m.votos.total > 0 && m.margen_pct < 5.0)) return false;
+    if (state.focus === "COMPETIDA" && !(m.votos.total > 0 && m.margen_pct < 10.0)) return false;
+    if (state.focus === "ALTA_ABST" && !(m.abstencion_pct > 48.0)) return false;
+    if (state.focus === "ANULADAS" && !(props.casillas_anuladas > 0)) return false;
+
+    return true;
+  }
+
+  function isUnfilteredFullMunicipality() {
+    return state.dl === "ALL" && state.tipo === "ALL" && state.focus === "ALL";
+  }
+
+  function styleFeature(feature) {
+    const props = feature.properties;
+    const m = getActiveMetrics(props);
+    const active = matchesFilters(props, m);
+    const isSelected = state.selectedSeccion === props.seccion;
+
+    if (!active) {
+      return {
+        fillColor: "#CBD5E1",
+        fillOpacity: 0.08,
+        color: "#94A3B8",
+        weight: 0.5,
+        opacity: 0.25,
+      };
+    }
+
+    return {
+      fillColor: getFeatureColor(props, m),
+      fillOpacity: isSelected ? Math.min(0.95, state.opacity + 0.14) : state.opacity,
+      color: isSelected ? "#0F172A" : "#334155",
+      weight: isSelected ? 2.6 : 0.75,
+      opacity: isSelected ? 1 : 0.55,
+    };
+  }
+
+  function buildTooltipHTML(props) {
+    const m = getActiveMetrics(props);
+    const winInfo = PARTY_INFO[m.ganador] || PARTY_INFO.SIN_VOTOS;
+    let metricLabel = "Ganador";
+    let metricVal = `${winInfo.short} (${m.ganador === "morena" ? fmtPct(m.pct_morena) : m.ganador === "oposicion" ? fmtPct(m.pct_oposicion) : fmtPct(m.margen_pct)})`;
+
+    if (state.layer === "competitividad") {
+      metricLabel = "Margen 1.º vs 2.º";
+      metricVal = `${fmtPct(m.margen_pct)} (${fmtInt.format(m.margen_votos)} v.)`;
+    } else if (state.layer === "prioridad") {
+      metricLabel = "Prioridad campaña";
+      metricVal = `${props.indice_prioridad} / 100`;
+    } else if (state.layer === "abstencion") {
+      metricLabel = "Abstención";
+      metricVal = `${fmtPct(m.abstencion_pct)} (${fmtInt.format(m.abstencion_votos)} elect.)`;
+    } else if (state.layer === "participacion") {
+      metricLabel = "Participación";
+      metricVal = `${fmtPct(m.participacion_pct)}`;
+    } else if (state.layer === "fuerza") {
+      const pInfo = PARTY_INFO[state.party];
+      const pct = getPartyShare(m.votos, state.party);
+      metricLabel = pInfo.short;
+      metricVal = `${fmtPct(pct)} (${fmtInt.format(m.votos[state.party] || 0)} v.)`;
+    } else if (state.layer === "padron") {
+      metricLabel = "Lista Nominal";
+      metricVal = `${fmtInt.format(props.lista_nominal)} elect.`;
+    }
+
+    return `
+      <div class="tt-head">
+        <span>Sección ${props.seccion}</span>
+        <span style="color:#93C5FD">${props.tipo_seccion}</span>
+      </div>
+      <div class="tt-col">${props.colonia} · ${props.localidad}</div>
+      <div class="tt-metric">
+        <span>${metricLabel}:</span>
+        <strong>${metricVal}</strong>
+      </div>
+    `;
+  }
+
+  function renderLegend() {
+    const el = document.getElementById("map-legend");
+    let title = "";
+    let sub = "";
+    let rows = [];
+
+    if (state.layer === "ganador") {
+      title = "Ganador y Margen por Sección";
+      sub = "Intensidad según ventaja porcentual (1.º vs 2.º)";
+      rows = [
+        ["#6E132F", "Morena sólido (≥ 20 pts)"],
+        ["#9E2248", "Morena claro (10 – 20 pts)"],
+        ["#CF5C7E", "Morena moderado (5 – 10 pts)"],
+        ["#ECA4B8", "Morena cerrado (< 5 pts)"],
+        ["#93C5FD", "Fuerza y Corazón cerrado (< 5 pts)"],
+        ["#60A5FA", "Fuerza y Corazón moderado (5 – 10 pts)"],
+        ["#1D4ED8", "Fuerza y Corazón claro (10 – 20 pts)"],
+        ["#1E3A8A", "Fuerza y Corazón sólido (≥ 20 pts)"],
+        ["#D97706", "Empate exacto en la sección"],
+      ];
+    } else if (state.layer === "competitividad") {
+      title = "Mapa de Secciones Bisagra";
+      sub = "Diferencia porcentual entre 1.º y 2.º lugar";
+      rows = [
+        ["#991B1B", "Ultra competida (< 2.5%)"],
+        ["#EA580C", "Sección bisagra (2.5% – 5%)"],
+        ["#F59E0B", "Competida (5% – 10%)"],
+        ["#FDE68A", "Ventaja media (10% – 18%)"],
+        ["#E2E8F0", "Bastión definido (≥ 18%)"],
+      ];
+    } else if (state.layer === "prioridad") {
+      title = "Índice de Prioridad Estratégica";
+      sub = "Combina margen estrecho + bolsa de abstención + padrón";
+      rows = [
+        ["#064E3B", "Prioridad máxima (≥ 72 / 100)"],
+        ["#047857", "Alta (62 – 72)"],
+        ["#10B981", "Media-alta (50 – 62)"],
+        ["#86EFAC", "Moderada (38 – 50)"],
+        ["#DCFCE7", "Baja (< 38)"],
+      ];
+    } else if (state.layer === "abstencion") {
+      title = "Abstencionismo Electoral 2024";
+      sub = "% de la Lista Nominal que no acudió a votar";
+      rows = [
+        ["#7C2D12", "Muy alto (≥ 57%)"],
+        ["#C2410C", "Alto (50% – 57%)"],
+        ["#FB923C", "Medio (43% – 50%)"],
+        ["#FED7AA", "Bajo (36% – 43%)"],
+        ["#FFEDD5", "Muy bajo (< 36%)"],
+      ];
+    } else if (state.layer === "participacion") {
+      title = "Participación Ciudadana (%)";
+      sub = "Promedio municipal 2024: 55.4%";
+      rows = [
+        ["#115E59", "Muy alta (≥ 65%)"],
+        ["#0D9488", "Alta (58% – 65%)"],
+        ["#5EEAD4", "Media (52% – 58%)"],
+        ["#CCFBF1", "Baja (45% – 52%)"],
+        ["#F1F5F9", "Muy baja (< 45%)"],
+      ];
+    } else if (state.layer === "fuerza") {
+      const pInfo = PARTY_INFO[state.party];
+      const breaks = getPartyBreaks(state.party);
+      const ramp = PARTY_RAMPS[state.party] || PARTY_RAMPS.morena;
+      title = `Fuerza Electoral: ${pInfo.short}`;
+      sub = `% sobre votación total emitida en la sección`;
+      rows = [
+        [ramp[4], `≥ ${breaks[3]}%`],
+        [ramp[3], `${breaks[2]}% – ${breaks[3]}%`],
+        [ramp[2], `${breaks[1]}% – ${breaks[2]}%`],
+        [ramp[1], `${breaks[0]}% – ${breaks[1]}%`],
+        [ramp[0], `< ${breaks[0]}%`],
+      ];
+    } else if (state.layer === "padron") {
+      title = "Densidad Electoral (Lista Nominal)";
+      sub = "Ciudadanos con credencial vigente por sección";
+      rows = [
+        ["#0F172A", "≥ 1,400 electores"],
+        ["#475569", "1,000 – 1,399 electores"],
+        ["#94A3B8", "700 – 999 electores"],
+        ["#CBD5E1", "400 – 699 electores"],
+        ["#F1F5F9", "< 400 electores"],
+      ];
+    }
+
+    el.innerHTML = `
+      <h4 class="legend-title">${title}</h4>
+      <p class="legend-sub">${sub}</p>
+      <div class="legend-items">
+        ${rows
+          .map(
+            ([col, lbl]) => `
+          <div class="legend-row">
+            <span class="legend-swatch" style="background:${col}"></span>
+            <span>${lbl}</span>
+          </div>`
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderSummaryPane() {
+    const features = state.geojson.features;
+    const activeFeatures = [];
+    for (const f of features) {
+      const m = getActiveMetrics(f.properties);
+      if (matchesFilters(f.properties, m)) {
+        activeFeatures.push({ props: f.properties, m });
+      }
+    }
+
+    const agg = {
+      morena: 0,
+      oposicion: 0,
+      pan: 0,
+      pri: 0,
+      prd: 0,
+      pas: 0,
+      coal_combos: 0,
+      mc: 0,
+      pvem: 0,
+      pt: 0,
+      pes: 0,
+      nr: 0,
+      nulos: 0,
+      total: 0,
+      ln: 0,
+      casillas: 0,
+      especiales: 0,
+      bisagras: 0,
+    };
+    const wonCounts = { morena: 0, oposicion: 0, otros: 0 };
+
+    for (const { props, m } of activeFeatures) {
+      const v = m.votos;
+      agg.morena += v.morena;
+      agg.oposicion += v.oposicion;
+      agg.pan += v.pan;
+      agg.pri += v.pri;
+      agg.prd += v.prd;
+      agg.pas += v.pas;
+      agg.coal_combos += v.coal_combos;
+      agg.mc += v.mc;
+      agg.pvem += v.pvem;
+      agg.pt += v.pt;
+      agg.pes += v.pes;
+      agg.nr += v.nr;
+      agg.nulos += v.nulos;
+      agg.total += v.total;
+      agg.ln += props.lista_nominal;
+      agg.casillas += props.casillas_total - (state.mode === "post_tesin" ? props.casillas_anuladas : 0);
+      agg.especiales += props.votos_especiales || 0;
+      if (v.total > 0 && m.margen_pct < 5.0) agg.bisagras += 1;
+
+      if (m.ganador === "morena") wonCounts.morena += 1;
+      else if (m.ganador === "oposicion") wonCounts.oposicion += 1;
+      else wonCounts.otros += 1;
+    }
+
+    // Si no hay filtros territoriales activos, sumar Mesa de Voto Anticipado (16 votos) para cuadrar 100% con acta municipal
+    const fullMuni = isUnfilteredFullMunicipality();
+    if (fullMuni && state.resumen && state.resumen.mesa_voto_anticipado) {
+      const va = state.resumen.mesa_voto_anticipado;
+      agg.morena += va.morena;
+      agg.oposicion += va.oposicion;
+      agg.pan += va.pan;
+      agg.pri += va.pri;
+      agg.prd += va.prd;
+      agg.pas += va.pas;
+      agg.coal_combos += va.coal_combos;
+      agg.mc += va.mc;
+      agg.pvem += va.pvem;
+      agg.pt += va.pt;
+      agg.pes += va.pes;
+      agg.nr += va.nr;
+      agg.nulos += va.nulos;
+      agg.total += va.total;
+      agg.casillas += va.casillas;
+    }
+
+    const scopeParts = [];
+    if (state.dl !== "ALL") scopeParts.push(`Distrito Local 0${state.dl}`);
+    if (state.tipo !== "ALL") scopeParts.push(`Secciones ${state.tipo}s`);
+    if (state.focus !== "ALL") {
+      const fNames = {
+        BISAGRA: "Solo Bisagra (<5%)",
+        COMPETIDA: "Margen <10%",
+        ALTA_ABST: "Alta Abstención",
+        ANULADAS: "Con Casilla Anulada",
+      };
+      scopeParts.push(fNames[state.focus] || "");
+    }
+
+    document.getElementById("summary-scope-title").textContent =
+      scopeParts.length > 0 ? scopeParts.join(" · ") : "Total Municipal · Ahome";
+    document.getElementById("summary-scope-sub").textContent = `${fmtInt.format(activeFeatures.length)} secciones · ${
+      state.mode === "post_tesin" ? "Post-Sentencia TESIN (-11 casillas)" : "Cómputo Municipal Oficial"
+    }`;
+
+    const votosTerr = Math.max(0, agg.total - (fullMuni ? state.resumen.mesa_voto_anticipado.total : 0) - agg.especiales);
+    const partPct = agg.ln > 0 ? Math.min(100, (votosTerr / agg.ln) * 100) : 0;
+    const abstVotos = Math.max(0, agg.ln - votosTerr);
+
+    const candOrder = ["morena", "oposicion", "mc", "pvem", "pt", "pes"]
+      .map((k) => ({ key: k, votes: agg[k], pct: agg.total > 0 ? (agg[k] / agg.total) * 100 : 0 }))
+      .sort((a, b) => b.votes - a.votes);
+
+    const diffVotes = candOrder[0].votes - candOrder[1].votes;
+    const diffPct = candOrder[0].pct - candOrder[1].pct;
+
+    document.getElementById("kpi-votos").textContent = fmtInt.format(agg.total);
+    document.getElementById("kpi-casillas").textContent = `${fmtInt.format(agg.casillas)} casillas computadas`;
+    document.getElementById("kpi-ln").textContent = fmtInt.format(agg.ln);
+    document.getElementById("kpi-secciones").textContent = `${fmtInt.format(activeFeatures.length)} de 477 secciones`;
+    document.getElementById("kpi-part").textContent = fmtPct(partPct);
+    document.getElementById("kpi-abst").textContent = `${fmtInt.format(abstVotos)} sin votar`;
+    document.getElementById("kpi-margen").textContent = `+${fmtInt.format(diffVotes)} (${diffPct.toFixed(2)}%)`;
+    document.getElementById("kpi-bisagras").textContent = `${fmtInt.format(agg.bisagras)} secc. bisagra (<5%)`;
+
+    const winMeta = PARTY_INFO[candOrder[0].key];
+    document.getElementById("summary-winner-pill").textContent =
+      agg.total > 0 ? `Ventaja: ${winMeta.short}` : "Sin datos";
+
+    const maxCandVotes = Math.max(1, candOrder[0].votes);
+    const barsEl = document.getElementById("candidates-bars");
+    barsEl.innerHTML =
+      candOrder
+        .map((item) => {
+          const info = PARTY_INFO[item.key];
+          const w = ((item.votes / maxCandVotes) * 100).toFixed(1);
+          return `
+          <div class="cand-row">
+            <div class="cand-meta">
+              <div class="cand-name-wrap">
+                <span class="cand-dot" style="background:${info.color}"></span>
+                <span class="cand-party">${info.short}</span>
+                <span class="cand-person">${info.name}</span>
+              </div>
+              <span class="cand-nums">${fmtInt.format(item.votes)} · ${item.pct.toFixed(2)}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${w}%;background:${info.color}"></div>
+            </div>
+          </div>`;
+        })
+        .join("") +
+      `
+      <div class="cand-row">
+        <div class="cand-meta">
+          <div class="cand-name-wrap">
+            <span class="cand-dot" style="background:#94A3B8"></span>
+            <span class="cand-party">Votos Nulos / NR</span>
+          </div>
+          <span class="cand-nums">${fmtInt.format(agg.nulos + agg.nr)} · ${
+        agg.total > 0 ? (((agg.nulos + agg.nr) / agg.total) * 100).toFixed(2) : "0.00"
+      }%</span>
+        </div>
+      </div>`;
+
+    // Desglose interno coalición opositora
+    const opoTot = Math.max(1, agg.oposicion);
+    const coalParts = [
+      ["PAN solo", agg.pan],
+      ["PRI solo", agg.pri],
+      ["PAS solo", agg.pas],
+      ["PRD solo", agg.prd],
+      ["Cruzados", agg.coal_combos],
+      ["Total Coal.", agg.oposicion],
+    ];
+    document.getElementById("coalition-breakdown").innerHTML = coalParts
+      .map(
+        ([lbl, val]) => `
+        <div class="mini-cell">
+          <span class="mini-cell-label">${lbl}</span>
+          <span class="mini-cell-val">${fmtInt.format(val)}</span>
+          <span class="mini-cell-pct">${agg.oposicion > 0 ? ((val / opoTot) * 100).toFixed(1) : "0.0"}% coal.</span>
+        </div>`
+      )
+      .join("");
+
+    // Secciones ganadas
+    const totSec = Math.max(1, activeFeatures.length);
+    const wMor = ((wonCounts.morena / totSec) * 100).toFixed(1);
+    const wOpo = ((wonCounts.oposicion / totSec) * 100).toFixed(1);
+    const wOtr = ((wonCounts.otros / totSec) * 100).toFixed(1);
+    document.getElementById("sections-won-strip").innerHTML = `
+      <div class="won-bar-visual">
+        <div style="width:${wMor}%;background:#8B1E3F" title="Morena: ${wonCounts.morena}"></div>
+        <div style="width:${wOpo}%;background:#1D4ED8" title="Fuerza y Corazón: ${wonCounts.oposicion}"></div>
+        <div style="width:${wOtr}%;background:#D97706" title="Empates/Anuladas: ${wonCounts.otros}"></div>
+      </div>
+      <div class="won-legend">
+        <span class="won-item"><span class="cand-dot" style="background:#8B1E3F"></span> Morena: <strong class="mono">${wonCounts.morena}</strong></span>
+        <span class="won-item"><span class="cand-dot" style="background:#1D4ED8"></span> Coalición: <strong class="mono">${wonCounts.oposicion}</strong></span>
+        ${
+          wonCounts.otros > 0
+            ? `<span class="won-item"><span class="cand-dot" style="background:#D97706"></span> Empate/Anul.: <strong class="mono">${wonCounts.otros}</strong></span>`
+            : ""
+        }
+      </div>
+    `;
+  }
+
+  function renderSectionDetail(secId) {
+    const props = state.propsBySeccion.get(secId);
+    const emptyEl = document.getElementById("sec-empty-state");
+    const detailEl = document.getElementById("sec-detail-content");
+    const badgeEl = document.getElementById("tab-sec-badge");
+
+    if (!props) {
+      emptyEl.classList.remove("hidden");
+      detailEl.classList.add("hidden");
+      badgeEl.textContent = "—";
+      return;
+    }
+
+    emptyEl.classList.add("hidden");
+    detailEl.classList.remove("hidden");
+    badgeEl.textContent = String(secId);
+
+    const m = getActiveMetrics(props);
+    const v = m.votos;
+
+    document.getElementById("sec-dl-tipo").textContent = `Distrito Local 0${props.distrito_local} · Sección ${props.tipo_seccion}`;
+    document.getElementById("sec-id").textContent = String(props.seccion);
+    document.getElementById("sec-colonia").textContent = props.colonia || props.localidad;
+    document.getElementById("sec-localidad").textContent = `${props.localidad}${props.cp ? ` · C.P. ${props.cp}` : ""} · ${props.casillas_total} casilla(s)`;
+
+    const refEl = document.getElementById("sec-ref");
+    if (props.referencia) {
+      refEl.textContent = `Referencia: ${props.referencia}`;
+      refEl.classList.remove("hidden");
+    } else {
+      refEl.classList.add("hidden");
+    }
+
+    // Alertas especiales de la sección
+    const alerts = [];
+    if (props.casillas_anuladas > 0) {
+      alerts.push(
+        `<div class="sec-alert warn"><strong>Sentencia TESIN:</strong> ${props.casillas_anuladas} casilla(s) anulada(s) en esta sección (TESIN-INC-16/2024).</div>`
+      );
+    }
+    if (props.tiene_especial) {
+      alerts.push(
+        `<div class="sec-alert info"><strong>Casilla Especial instalada:</strong> Incluye ${fmtInt.format(
+          props.votos_especiales
+        )} votos de electores en tránsito. La tasa de participación se calcula solo con casillas ordinarias.</div>`
+      );
+    }
+    if (props.reseccionada_de) {
+      alerts.push(
+        `<div class="sec-alert info"><strong>Reseccionamiento 2023:</strong> Sección creada a partir de la subdivisión de la ex-sección ${props.reseccionada_de}.</div>`
+      );
+    }
+    document.getElementById("sec-alerts").innerHTML = alerts.join("");
+
+    const winInfo = PARTY_INFO[m.ganador] || PARTY_INFO.SIN_VOTOS;
+    const winnerEl = document.getElementById("sec-kpi-winner");
+    winnerEl.textContent = winInfo.short;
+    winnerEl.style.color = winInfo.color;
+
+    document.getElementById("sec-kpi-margin").textContent =
+      v.total > 0 ? `+${fmtInt.format(m.margen_votos)} v. (${m.margen_pct.toFixed(2)}%)` : "Sin cómputo";
+    document.getElementById("sec-kpi-prio").textContent = `${props.indice_prioridad} / 100`;
+    document.getElementById("sec-kpi-clasif").textContent = m.clasificacion;
+    document.getElementById("sec-kpi-part").textContent = fmtPct(m.participacion_pct);
+    document.getElementById("sec-kpi-votos").textContent = `${fmtInt.format(v.total)} v. / ${fmtInt.format(props.lista_nominal)} LN`;
+    document.getElementById("sec-kpi-abst").textContent = `${fmtInt.format(m.abstencion_votos)} elect.`;
+    document.getElementById("sec-kpi-peso").textContent = `${props.peso_padron_pct.toFixed(2)}% del padrón`;
+
+    const cands = ["morena", "oposicion", "mc", "pvem", "pt", "pes"]
+      .map((k) => ({ key: k, votes: v[k] || 0, pct: v.total > 0 ? ((v[k] || 0) / v.total) * 100 : 0 }))
+      .sort((a, b) => b.votes - a.votes);
+    const maxV = Math.max(1, cands[0].votes);
+
+    document.getElementById("sec-bars").innerHTML =
+      cands
+        .map((c) => {
+          const info = PARTY_INFO[c.key];
+          const w = ((c.votes / maxV) * 100).toFixed(1);
+          return `
+          <div class="cand-row">
+            <div class="cand-meta">
+              <div class="cand-name-wrap">
+                <span class="cand-dot" style="background:${info.color}"></span>
+                <span class="cand-party">${info.short}</span>
+              </div>
+              <span class="cand-nums">${fmtInt.format(c.votes)} · ${c.pct.toFixed(1)}%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${w}%;background:${info.color}"></div>
+            </div>
+          </div>`;
+        })
+        .join("") +
+      `
+      <div class="cand-row">
+        <div class="cand-meta">
+          <div class="cand-name-wrap">
+            <span class="cand-dot" style="background:#94A3B8"></span>
+            <span class="cand-party">Nulos / No reg.</span>
+          </div>
+          <span class="cand-nums">${fmtInt.format(v.nulos + v.nr)} · ${
+        v.total > 0 ? (((v.nulos + v.nr) / v.total) * 100).toFixed(1) : "0.0"
+      }%</span>
+        </div>
+      </div>`;
+
+    const opoSecTot = Math.max(1, v.oposicion);
+    const secCoal = [
+      ["PAN solo", v.pan],
+      ["PRI solo", v.pri],
+      ["PAS solo", v.pas],
+      ["PRD solo", v.prd],
+      ["Cruzados", v.coal_combos],
+      ["Total Coal.", v.oposicion],
+    ];
+    document.getElementById("sec-coalition-grid").innerHTML = secCoal
+      .map(
+        ([lbl, val]) => `
+        <div class="mini-cell">
+          <span class="mini-cell-label">${lbl}</span>
+          <span class="mini-cell-val">${fmtInt.format(val)}</span>
+          <span class="mini-cell-pct">${v.oposicion > 0 ? ((val / opoSecTot) * 100).toFixed(1) : "0.0"}%</span>
+        </div>`
+      )
+      .join("");
+  }
+
+  function renderRankingTable() {
+    const rows = [];
+    for (const f of state.geojson.features) {
+      const props = f.properties;
+      const m = getActiveMetrics(props);
+      if (matchesFilters(props, m)) {
+        rows.push({ props, m });
+      }
+    }
+
+    const sortKey = state.rankingSort;
+    rows.sort((a, b) => {
+      if (sortKey === "prioridad") return b.props.indice_prioridad - a.props.indice_prioridad;
+      if (sortKey === "bisagra") {
+        const ma = a.m.votos.total > 0 ? a.m.margen_pct : 999;
+        const mb = b.m.votos.total > 0 ? b.m.margen_pct : 999;
+        return ma - mb;
+      }
+      if (sortKey === "abstencion") return b.m.abstencion_votos - a.m.abstencion_votos;
+      if (sortKey === "ln") return b.props.lista_nominal - a.props.lista_nominal;
+      if (sortKey === "morena_votos") return b.m.votos.morena - a.m.votos.morena;
+      if (sortKey === "oposicion_votos") return b.m.votos.oposicion - a.m.votos.oposicion;
+      return 0;
+    });
+
+    const topRows = rows.slice(0, 120);
+    const tbody = document.getElementById("ranking-tbody");
+
+    tbody.innerHTML = topRows
+      .map(({ props, m }) => {
+        let metricStr = `${props.indice_prioridad}`;
+        if (sortKey === "bisagra") metricStr = `${m.margen_pct.toFixed(2)}%`;
+        else if (sortKey === "abstencion") metricStr = fmtInt.format(m.abstencion_votos);
+        else if (sortKey === "ln") metricStr = fmtInt.format(props.lista_nominal);
+        else if (sortKey === "morena_votos") metricStr = fmtInt.format(m.votos.morena);
+        else if (sortKey === "oposicion_votos") metricStr = fmtInt.format(m.votos.oposicion);
+
+        const isMor = m.ganador === "morena";
+        const isOpo = m.ganador === "oposicion";
+        const pillBg = isMor ? "#FCE8EE" : isOpo ? "#DBEAFE" : "#FEF3C7";
+        const pillCol = isMor ? "#8B1E3F" : isOpo ? "#1D4ED8" : "#92400E";
+        const pillTxt = isMor ? "MOR" : isOpo ? "COAL" : m.ganador === "EMPATE" ? "EMP" : "ANUL";
+
+        const selClass = state.selectedSeccion === props.seccion ? "selected-row" : "";
+        return `
+          <tr class="${selClass}" data-sec="${props.seccion}">
+            <td class="rk-sec">${props.seccion}</td>
+            <td>
+              <span class="rk-col" title="${props.colonia}">${props.colonia}</span>
+              <span class="rk-loc">${props.localidad} · DL 0${props.distrito_local}</span>
+            </td>
+            <td class="num mono">${metricStr}</td>
+            <td class="num"><span class="win-pill" style="background:${pillBg};color:${pillCol}">${pillTxt}</span></td>
+          </tr>`;
+      })
+      .join("");
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".panel-tab").forEach((btn) => {
+      const active = btn.dataset.tab === tabName;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    document.querySelectorAll(".tab-pane").forEach((pane) => {
+      pane.classList.toggle("active", pane.id === `pane-${tabName}`);
+    });
+  }
+
+  function selectSection(secId, fly = false) {
+    state.selectedSeccion = secId;
+    if (state.geoLayer) {
+      state.geoLayer.setStyle(styleFeature);
+      const lyr = state.layerBySeccion.get(secId);
+      if (lyr) {
+        if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
+          lyr.bringToFront();
+        }
+        if (fly) {
+          state.map.flyToBounds(lyr.getBounds(), { padding: [50, 50], maxZoom: 15, duration: 0.65 });
+        }
+      }
+    }
+    renderSectionDetail(secId);
+    renderRankingTable();
+    switchTab("seccion");
+  }
+
+  function refreshAll() {
+    if (state.geoLayer) {
+      state.geoLayer.setStyle(styleFeature);
+      state.geoLayer.eachLayer((lyr) => {
+        if (lyr.getTooltip()) {
+          lyr.setTooltipContent(buildTooltipHTML(lyr.feature.properties));
+        }
+      });
+    }
+    renderLegend();
+    renderSummaryPane();
+    if (state.selectedSeccion) {
+      renderSectionDetail(state.selectedSeccion);
+    }
+    renderRankingTable();
+  }
+
+  function exportFilteredCSV() {
+    if (!state.geojson) return;
+    const headers = [
+      "SECCION",
+      "DISTRITO_LOCAL",
+      "TIPO_SECCION",
+      "LOCALIDAD",
+      "COLONIA",
+      "CP",
+      "LISTA_NOMINAL",
+      "VOTOS_TOTALES",
+      "PARTICIPACION_PCT",
+      "ABSTENCION_VOTOS",
+      "GANADOR",
+      "MARGEN_VOTOS",
+      "MARGEN_PCT",
+      "CLASIFICACION",
+      "PRIORIDAD_ESTRATEGICA",
+      "MORENA",
+      "COALICION_OPOSITORA",
+      "PAN_SOLO",
+      "PRI_SOLO",
+      "PAS_SOLO",
+      "PRD_SOLO",
+      "COAL_CRUZADOS",
+      "MC",
+      "PVEM",
+      "PT",
+      "PES",
+      "NULOS",
+      "CASILLAS_ANULADAS_TESIN",
+    ];
+
+    const lines = [headers.join(",")];
+    const esc = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+    for (const f of state.geojson.features) {
+      const p = f.properties;
+      const m = getActiveMetrics(p);
+      if (!matchesFilters(p, m)) continue;
+      const v = m.votos;
+      lines.push(
+        [
+          p.seccion,
+          p.distrito_local,
+          esc(p.tipo_seccion),
+          esc(p.localidad),
+          esc(p.colonia),
+          esc(p.cp),
+          p.lista_nominal,
+          v.total,
+          m.participacion_pct,
+          m.abstencion_votos,
+          esc((PARTY_INFO[m.ganador] || {}).short || m.ganador),
+          m.margen_votos,
+          m.margen_pct,
+          esc(m.clasificacion),
+          p.indice_prioridad,
+          v.morena,
+          v.oposicion,
+          v.pan,
+          v.pri,
+          v.pas,
+          v.prd,
+          v.coal_combos,
+          v.mc,
+          v.pvem,
+          v.pt,
+          v.pes,
+          v.nulos,
+          p.casillas_anuladas,
+        ].join(",")
+      );
+    }
+
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ahome_electoral_2024_${state.mode}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function setupSearch() {
+    const input = document.getElementById("section-search");
+    const dropdown = document.getElementById("search-results");
+
+    const normalize = (s) =>
+      String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+
+    input.addEventListener("input", () => {
+      const q = normalize(input.value.trim());
+      if (!q || !state.geojson) {
+        dropdown.classList.add("hidden");
+        return;
+      }
+
+      const matches = [];
+      for (const f of state.geojson.features) {
+        const p = f.properties;
+        const secStr = String(p.seccion);
+        const colNorm = normalize(p.colonia);
+        const locNorm = normalize(p.localidad);
+        const refNorm = normalize(p.referencia);
+
+        let score = 0;
+        if (secStr === q) score = 100;
+        else if (secStr.startsWith(q)) score = 80;
+        else if (colNorm.includes(q)) score = 60;
+        else if (locNorm.includes(q)) score = 45;
+        else if (refNorm.includes(q)) score = 30;
+
+        if (score > 0) {
+          matches.push({ p, score });
+        }
+      }
+
+      matches.sort((a, b) => b.score - a.score || a.p.seccion - b.p.seccion);
+      const top = matches.slice(0, 12);
+
+      if (top.length === 0) {
+        dropdown.innerHTML = `<div class="search-item"><span class="search-item-sub">Sin coincidencias para "${input.value}"</span></div>`;
+        dropdown.classList.remove("hidden");
+        return;
+      }
+
+      dropdown.innerHTML = top
+        .map(({ p }) => {
+          const m = getActiveMetrics(p);
+          const isMor = m.ganador === "morena";
+          const bg = isMor ? "#FCE8EE" : "#DBEAFE";
+          const col = isMor ? "#8B1E3F" : "#1D4ED8";
+          const lbl = (PARTY_INFO[m.ganador] || {}).short || m.ganador;
+          return `
+            <button type="button" class="search-item" data-sec="${p.seccion}">
+              <div class="search-item-main">
+                <span class="search-item-sec mono">Sección ${p.seccion}</span>
+                <span class="search-item-sub">${p.colonia} · ${p.localidad} (DL 0${p.distrito_local})</span>
+              </div>
+              <span class="search-item-tag" style="background:${bg};color:${col}">${lbl}</span>
+            </button>`;
+        })
+        .join("");
+      dropdown.classList.remove("hidden");
+    });
+
+    dropdown.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-sec]");
+      if (!btn) return;
+      const secId = Number(btn.dataset.sec);
+      dropdown.classList.add("hidden");
+      input.value = `Sección ${secId}`;
+      selectSection(secId, true);
+      document.getElementById("intel-panel").classList.add("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-wrap")) {
+        dropdown.classList.add("hidden");
+      }
+    });
+  }
+
+  function initMap() {
+    const map = L.map("map", {
+      center: [25.79, -109.02],
+      zoom: 11,
+      preferCanvas: true,
+      zoomControl: false,
+    });
+    L.control.zoom({ position: "topleft" }).addTo(map);
+
+    map.createPane("labels");
+    map.getPane("labels").style.zIndex = 450;
+    map.getPane("labels").style.pointerEvents = "none";
+
+    state.basemaps.osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (Libre, sin API)',
+      maxZoom: 19,
+    });
+
+    state.basemaps.light = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
+      subdomains: "abcd",
+      maxZoom: 19,
+    });
+
+    state.basemaps.satellite = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        attribution: "Tiles &copy; Esri",
+        maxZoom: 18,
+      }
+    );
+
+    state.labelsOverlay = L.tileLayer("https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png", {
+      subdomains: "abcd",
+      maxZoom: 19,
+      pane: "labels",
+    });
+
+    state.basemaps.osm.addTo(map);
+    state.map = map;
+  }
+
+  function bindUIEvents() {
+    // Selector de modo (Cómputo Oficial vs Post-TESIN)
+    document.querySelectorAll(".mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.mode = btn.dataset.mode;
+        refreshAll();
+      });
+    });
+
+    // Selector de capas (Mapas de calor)
+    document.querySelectorAll(".layer-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".layer-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        state.layer = pill.dataset.layer;
+        document.getElementById("party-select-wrap").classList.toggle("hidden", state.layer !== "fuerza");
+        refreshAll();
+      });
+    });
+
+    document.getElementById("filter-party").addEventListener("change", (e) => {
+      state.party = e.target.value;
+      refreshAll();
+    });
+
+    document.getElementById("filter-dl").addEventListener("change", (e) => {
+      state.dl = e.target.value;
+      refreshAll();
+    });
+
+    document.getElementById("filter-tipo").addEventListener("change", (e) => {
+      state.tipo = e.target.value;
+      refreshAll();
+    });
+
+    document.getElementById("filter-focus").addEventListener("change", (e) => {
+      state.focus = e.target.value;
+      refreshAll();
+    });
+
+    document.getElementById("btn-reset-view").addEventListener("click", () => {
+      state.dl = "ALL";
+      state.tipo = "ALL";
+      state.focus = "ALL";
+      document.getElementById("filter-dl").value = "ALL";
+      document.getElementById("filter-tipo").value = "ALL";
+      document.getElementById("filter-focus").value = "ALL";
+      document.getElementById("section-search").value = "";
+      if (state.fullBounds) {
+        state.map.flyToBounds(state.fullBounds, { padding: [20, 20], duration: 0.6 });
+      }
+      refreshAll();
+    });
+
+    // Zoom rápido a Los Mochis vs Todo Ahome
+    document.getElementById("btn-zoom-mochis").addEventListener("click", () => {
+      state.map.flyTo([25.792, -108.995], 13, { duration: 0.6 });
+    });
+
+    document.getElementById("btn-zoom-ahome").addEventListener("click", () => {
+      if (state.fullBounds) {
+        state.map.flyToBounds(state.fullBounds, { padding: [20, 20], duration: 0.6 });
+      }
+    });
+
+    // Basemap switcher
+    document.querySelectorAll(".basemap-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".basemap-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.basemap;
+        Object.values(state.basemaps).forEach((layer) => state.map.removeLayer(layer));
+        if (state.map.hasLayer(state.labelsOverlay)) {
+          state.map.removeLayer(state.labelsOverlay);
+        }
+        if (target !== "none" && state.basemaps[target]) {
+          state.basemaps[target].addTo(state.map);
+        }
+        if (target === "light" || target === "satellite") {
+          state.labelsOverlay.addTo(state.map);
+        }
+      });
+    });
+
+    // Opacidad
+    document.getElementById("poly-opacity").addEventListener("input", (e) => {
+      state.opacity = Number(e.target.value) / 100;
+      if (state.geoLayer) state.geoLayer.setStyle(styleFeature);
+    });
+
+    // Tabs del panel
+    document.querySelectorAll(".panel-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Centrar sección actual
+    document.getElementById("btn-focus-sec").addEventListener("click", () => {
+      if (state.selectedSeccion) {
+        selectSection(state.selectedSeccion, true);
+      }
+    });
+
+    // Ranking sort y clic en fila
+    document.getElementById("ranking-sort").addEventListener("change", (e) => {
+      state.rankingSort = e.target.value;
+      renderRankingTable();
+    });
+
+    document.getElementById("ranking-tbody").addEventListener("click", (e) => {
+      const tr = e.target.closest("tr[data-sec]");
+      if (!tr) return;
+      selectSection(Number(tr.dataset.sec), true);
+    });
+
+    // Exportar CSV
+    document.getElementById("btn-export-csv").addEventListener("click", exportFilteredCSV);
+
+    // Panel móvil
+    const mobileBtn = document.getElementById("btn-mobile-panel");
+    const panelEl = document.getElementById("intel-panel");
+    mobileBtn.addEventListener("click", () => {
+      const isOpen = panelEl.classList.toggle("open");
+      mobileBtn.setAttribute("aria-expanded", String(isOpen));
+    });
+  }
+
+  async function bootstrap() {
+    initMap();
+    bindUIEvents();
+    setupSearch();
+
+    try {
+      if (window.__AHOME_GEOJSON__ && window.__AHOME_RESUMEN__) {
+        state.geojson = window.__AHOME_GEOJSON__;
+        state.resumen = window.__AHOME_RESUMEN__;
+      } else {
+        const [geoResp, resResp] = await Promise.all([
+          fetch("./data/ahome_secciones_2024.geojson"),
+          fetch("./data/ahome_resumen_2024.json"),
+        ]);
+        if (!geoResp.ok || !resResp.ok) {
+          throw new Error("No se pudieron cargar los archivos de datos procesados.");
+        }
+        state.geojson = await geoResp.json();
+        state.resumen = await resResp.json();
+      }
+
+      for (const f of state.geojson.features) {
+        state.propsBySeccion.set(f.properties.seccion, f.properties);
+      }
+
+      state.geoLayer = L.geoJSON(state.geojson, {
+        style: styleFeature,
+        onEachFeature: (feature, layer) => {
+          const props = feature.properties;
+          state.layerBySeccion.set(props.seccion, layer);
+
+          layer.bindTooltip(buildTooltipHTML(props), {
+            sticky: true,
+            direction: "top",
+            className: "sec-tooltip",
+          });
+
+          layer.on({
+            mouseover: (e) => {
+              const l = e.target;
+              if (state.selectedSeccion !== props.seccion) {
+                l.setStyle({ weight: 2.0, color: "#0F172A", opacity: 0.95 });
+              }
+            },
+            mouseout: (e) => {
+              if (state.selectedSeccion !== props.seccion) {
+                state.geoLayer.resetStyle(e.target);
+              }
+            },
+            click: () => {
+              selectSection(props.seccion, false);
+            },
+          });
+        },
+      }).addTo(state.map);
+
+      state.fullBounds = state.geoLayer.getBounds();
+      // Iniciar con vista enfocada hacia Los Mochis y valle cercano para lectura inmediata
+      state.map.setView([25.81, -108.99], 12);
+
+      refreshAll();
+      document.getElementById("map-loader").classList.add("hidden");
+    } catch (err) {
+      console.error(err);
+      const loader = document.getElementById("map-loader");
+      loader.innerHTML = `
+        <div class="loader-card">
+          <p class="loader-title" style="color:#991B1B">Error al cargar los datos</p>
+          <p class="loader-sub">Ejecuta <code>python run_pipeline.py</code> y abre el sitio mediante un servidor local o GitHub Pages.</p>
+        </div>`;
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", bootstrap);
+})();

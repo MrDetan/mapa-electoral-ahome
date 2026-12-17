@@ -1,0 +1,182 @@
+{
+  "municipio": "Ahome",
+  "estado": "Sinaloa",
+  "eleccion": "Ayuntamiento 2024 (Presidencia Municipal)",
+  "fecha_jornada": "2024-06-02",
+  "secciones_total": 477,
+  "casillas_territoriales": 715,
+  "mesa_voto_anticipado": {
+    "morena": 12,
+    "oposicion": 2,
+    "pan": 1,
+    "pri": 1,
+    "prd": 0,
+    "pas": 0,
+    "coal_combos": 0,
+    "mc": 0,
+    "pvem": 0,
+    "pt": 1,
+    "pes": 0,
+    "nr": 0,
+    "nulos": 1,
+    "total": 16,
+    "casillas": 1
+  },
+  "casillas_anuladas_tesin": 11,
+  "votos_casillas_especiales": 605,
+  "lista_nominal_total": 352918,
+  "participacion_municipal_pct": 55.38,
+  "abstencion_municipal_votos": 157482,
+  "secciones_bisagra_5pct": 83,
+  "secciones_ganadas_por_fuerza": {
+    "morena": 288,
+    "oposicion": 183,
+    "SIN_VOTOS": 1,
+    "EMPATE": 5
+  },
+  "candidaturas": [
+    {
+      "key": "morena",
+      "short": "MORENA",
+      "name": "Gerardo Vargas Landeros",
+      "party_label": "Morena",
+      "color": "#8B1E3F"
+    },
+    {
+      "key": "oposicion",
+      "short": "PAN-PRI-PRD-PAS",
+      "name": "José Domingo Vázquez Márquez",
+      "party_label": "Fuerza y Corazón por Sinaloa (PAN-PRI-PRD-PAS)",
+      "color": "#1D4ED8"
+    },
+    {
+      "key": "mc",
+      "short": "MC",
+      "name": "Héctor Álvarez Ortiz",
+      "party_label": "Movimiento Ciudadano",
+      "color": "#EA580C"
+    },
+    {
+      "key": "pvem",
+      "short": "PVEM",
+      "name": "Rosa Margarita Velázquez Valdez",
+      "party_label": "Partido Verde (PVEM)",
+      "color": "#16A34A"
+    },
+    {
+      "key": "pt",
+      "short": "PT",
+      "name": "Dolores Margarita Paino Villegas",
+      "party_label": "Partido del Trabajo (PT)",
+      "color": "#DC2626"
+    },
+    {
+      "key": "pes",
+      "short": "PES",
+      "name": "Maribel Flores Islas",
+      "party_label": "Partido Encuentro Solidario (PES)",
+      "color": "#7C3AED"
+    }
+  ],
+  "totales_computo_oficial": {
+    "morena": 83213,
+    "oposicion": 79034,
+    "pan": 31243,
+    "pri": 26541,
+    "prd": 3429,
+    "pas": 13684,
+    "coal_combos": 4137,
+    "mc": 10959,
+    "pvem": 6517,
+    "pt": 5257,
+    "pes": 1303,
+    "nr": 102,
+    "nulos": 9672,
+    "total": 196057,
+    "casillas": 716
+  },
+  "totales_post_tesin": {
+    "morena": 82115,
+    "oposicion": 78354,
+    "pan": 30980,
+    "pri": 26311,
+    "prd": 3396,
+    "pas": 13564,
+    "coal_combos": 4103,
+    "mc": 10837,
+    "pvem": 6424,
+    "pt": 5200,
+    "pes": 1297,
+    "nr": 101,
+    "nulos": 9543,
+    "total": 193871,
+    "casillas": 705
+  },
+  "localidades_principales": [
+    {
+      "nombre": "Los Mochis",
+      "secciones": 273
+    },
+    {
+      "nombre": "San Miguel Zapotitlan",
+      "secciones": 8
+    },
+    {
+      "nombre": "Ahome",
+      "secciones": 7
+    },
+    {
+      "nombre": "Gustavo Diaz Ordaz",
+      "secciones": 7
+    },
+    {
+      "nombre": "Topolobampo",
+      "secciones": 6
+    },
+    {
+      "nombre": "Guillermo Chavez Talamantes",
+      "secciones": 5
+    },
+    {
+      "nombre": "Alfonso Genaro Calderon",
+      "secciones": 5
+    },
+    {
+      "nombre": "Compuertas",
+      "secciones": 4
+    },
+    {
+      "nombre": "Primero de Mayo",
+      "secciones": 4
+    },
+    {
+      "nombre": "Veinte de Noviembre Nuevo",
+      "secciones": 4
+    },
+    {
+      "nombre": "El Macapule",
+      "secciones": 4
+    },
+    {
+      "nombre": "Las Grullas Margen Izquierda",
+      "secciones": 4
+    },
+    {
+      "nombre": "Poblado Cinco",
+      "secciones": 4
+    },
+    {
+      "nombre": "Chihuahuita",
+      "secciones": 4
+    },
+    {
+      "nombre": "Heriberto Valdez Romero",
+      "secciones": 4
+    }
+  ],
+  "fuentes": [
+    "Instituto Electoral del Estado de Sinaloa (IEES) - Cómputos Municipales PEL 2023-2024 y sentencias TESIN",
+    "Instituto Nacional Electoral (INE) - Catálogo de Casillas y Lista Nominal Definitiva PEF 2024",
+    "INE / IEES Sinaloa - Encarte Oficial de Ubicación de Casillas 2024 y Marco Geográfico Electoral"
+  ]
+}
