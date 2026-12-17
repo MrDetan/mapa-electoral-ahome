@@ -45,6 +45,10 @@
     opacity: 0.74,
     selectedSeccion: null,
     rankingSort: "prioridad",
+    prioQuery: "",
+    actasQuery: "",
+    actasFilter: "ALL",
+    activeView: "mapa",
     map: null,
     geoLayer: null,
     layerBySeccion: new Map(),
@@ -561,24 +565,78 @@
         }
       </div>
     `;
+
+    renderTableroSegments();
+  }
+
+  function renderTableroSegments() {
+    const tbody = document.getElementById("tablero-segments-tbody");
+    if (!tbody || !state.geojson) return;
+
+    const segments = [
+      { label: "Distrito Local 03", fn: (p) => p.distrito_local === 3 },
+      { label: "Distrito Local 04", fn: (p) => p.distrito_local === 4 },
+      { label: "Distrito Local 05", fn: (p) => p.distrito_local === 5 },
+      { label: "Entorno Urbano", fn: (p) => p.tipo_seccion === "Urbana" },
+      { label: "Entorno Mixto", fn: (p) => p.tipo_seccion === "Mixta" },
+      { label: "Entorno Rural", fn: (p) => p.tipo_seccion === "Rural" },
+    ];
+
+    tbody.innerHTML = segments
+      .map((seg) => {
+        let secs = 0;
+        let ln = 0;
+        let tot = 0;
+        let mor = 0;
+        let opo = 0;
+        let terr = 0;
+
+        for (const f of state.geojson.features) {
+          const p = f.properties;
+          if (!seg.fn(p)) continue;
+          const m = getActiveMetrics(p);
+          secs += 1;
+          ln += p.lista_nominal;
+          tot += m.votos.total;
+          mor += m.votos.morena;
+          opo += m.votos.oposicion;
+          terr += Math.max(0, m.votos.total - (p.votos_especiales || 0));
+        }
+
+        const part = ln > 0 ? Math.min(100, (terr / ln) * 100) : 0;
+        const diff = mor - opo;
+        const diffPct = tot > 0 ? (diff / tot) * 100 : 0;
+        const diffColor = diff >= 0 ? "#FDA4AF" : "#93C5FD";
+        const diffSign = diff >= 0 ? "+" : "";
+
+        return `
+          <tr>
+            <td><strong>${seg.label}</strong></td>
+            <td class="num">${secs}</td>
+            <td class="num">${fmtInt.format(ln)}</td>
+            <td class="num">${fmtInt.format(tot)}</td>
+            <td class="num">${part.toFixed(1)}%</td>
+            <td class="num">${fmtInt.format(mor)}</td>
+            <td class="num">${fmtInt.format(opo)}</td>
+            <td class="num" style="color:${diffColor}"><strong>${diffSign}${fmtInt.format(diff)} (${diffSign}${diffPct.toFixed(1)}%)</strong></td>
+          </tr>`;
+      })
+      .join("");
   }
 
   function renderSectionDetail(secId) {
     const props = state.propsBySeccion.get(secId);
     const emptyEl = document.getElementById("sec-empty-state");
     const detailEl = document.getElementById("sec-detail-content");
-    const badgeEl = document.getElementById("tab-sec-badge");
 
     if (!props) {
       emptyEl.classList.remove("hidden");
       detailEl.classList.add("hidden");
-      badgeEl.textContent = "—";
       return;
     }
 
     emptyEl.classList.add("hidden");
     detailEl.classList.remove("hidden");
-    badgeEl.textContent = String(secId);
 
     const m = getActiveMetrics(props);
     const v = m.votos;
@@ -782,13 +840,24 @@
   }
 
   function renderRankingTable() {
+    if (!state.geojson) return;
+    const norm = (s) =>
+      String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    const q = norm(state.prioQuery.trim());
+
     const rows = [];
     for (const f of state.geojson.features) {
       const props = f.properties;
       const m = getActiveMetrics(props);
-      if (matchesFilters(props, m)) {
-        rows.push({ props, m });
+      if (!matchesFilters(props, m)) continue;
+      if (q) {
+        const hay = `${props.seccion} ${norm(props.colonia)} ${norm(props.localidad)}`;
+        if (!hay.includes(q)) continue;
       }
+      rows.push({ props, m });
     }
 
     const sortKey = state.rankingSort;
@@ -806,18 +875,14 @@
       return 0;
     });
 
-    const topRows = rows.slice(0, 120);
+    const subEl = document.getElementById("prio-count-sub");
+    if (subEl) {
+      subEl.textContent = `Mostrando ${fmtInt.format(rows.length)} de 477 secciones. Haz clic en "Ver en Mapa" para enfocar cualquier polígono.`;
+    }
+
     const tbody = document.getElementById("ranking-tbody");
-
-    tbody.innerHTML = topRows
+    tbody.innerHTML = rows
       .map(({ props, m }) => {
-        let metricStr = `${props.indice_prioridad}`;
-        if (sortKey === "bisagra") metricStr = `${m.margen_pct.toFixed(2)}%`;
-        else if (sortKey === "abstencion") metricStr = fmtInt.format(m.abstencion_votos);
-        else if (sortKey === "ln") metricStr = fmtInt.format(props.lista_nominal);
-        else if (sortKey === "morena_votos") metricStr = fmtInt.format(m.votos.morena);
-        else if (sortKey === "oposicion_votos") metricStr = fmtInt.format(m.votos.oposicion);
-
         const isMor = m.ganador === "morena";
         const isOpo = m.ganador === "oposicion";
         const pillBg = isMor ? "rgba(139, 30, 63, 0.28)" : isOpo ? "rgba(29, 78, 216, 0.28)" : "rgba(217, 119, 6, 0.25)";
@@ -830,24 +895,105 @@
             <td class="rk-sec">${props.seccion}</td>
             <td>
               <span class="rk-col" title="${props.colonia}">${props.colonia}</span>
-              <span class="rk-loc">${props.localidad} · DL 0${props.distrito_local}</span>
+              <span class="rk-loc">${props.localidad} · ${props.tipo_seccion}</span>
             </td>
-            <td class="num mono">${metricStr}</td>
+            <td class="num">0${props.distrito_local}</td>
+            <td class="num">${fmtInt.format(props.lista_nominal)}</td>
+            <td class="num">${m.participacion_pct.toFixed(1)}%</td>
+            <td class="num">${fmtInt.format(m.abstencion_votos)}</td>
+            <td class="num">${m.margen_pct.toFixed(2)}%</td>
+            <td class="num"><strong>${props.indice_prioridad}</strong></td>
             <td class="num"><span class="win-pill" style="background:${pillBg};color:${pillCol}">${pillTxt}</span></td>
+            <td class="num"><button type="button" class="btn-mini-jump" data-jump-sec="${props.seccion}">Ver en Mapa</button></td>
           </tr>`;
       })
       .join("");
   }
 
-  function switchTab(tabName) {
-    document.querySelectorAll(".panel-tab").forEach((btn) => {
-      const active = btn.dataset.tab === tabName;
+  function renderActasTable() {
+    const tbody = document.getElementById("actas-tbody");
+    if (!tbody || !state.geojson) return;
+
+    const norm = (s) =>
+      String(s || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    const q = norm(state.actasQuery.trim());
+    const filt = state.actasFilter;
+
+    const flat = [];
+    for (const f of state.geojson.features) {
+      const p = f.properties;
+      for (const c of p.casillas_detalle || []) {
+        if (filt === "ANULADAS" && !c.anulada) continue;
+        if (filt === "ESPECIALES" && !c.especial) continue;
+        if (q) {
+          const hay = `${p.seccion} ${p.seccion}-${norm(c.casilla)} ${norm(c.casilla)} ${norm(p.colonia)} ${norm(p.localidad)}`;
+          if (!hay.includes(q)) continue;
+        }
+        flat.push({ p, c });
+      }
+    }
+
+    const subEl = document.getElementById("actas-count-sub");
+    if (subEl) {
+      subEl.textContent = `Mostrando ${fmtInt.format(flat.length)} actas de casilla (${state.mode === "post_tesin" ? "Post-TESIN" : "Cómputo Oficial"}).`;
+    }
+
+    const slice = flat.slice(0, 250);
+    tbody.innerHTML = slice
+      .map(({ p, c }) => {
+        const rowCls = c.anulada ? "cas-anulada" : "";
+        const badges = [
+          c.anulada ? `<span class="cas-badge anul">ANULADA</span>` : "",
+          c.especial ? `<span class="cas-badge esp">ESP</span>` : "",
+        ].join("");
+        return `
+          <tr class="${rowCls}">
+            <td class="rk-sec">${p.seccion}</td>
+            <td class="mono"><strong>${c.casilla}</strong>${badges}</td>
+            <td>
+              <span class="rk-col" title="${p.colonia}">${p.colonia}</span>
+              <span class="rk-loc">${p.localidad}</span>
+            </td>
+            <td class="num">${c.especial ? "—" : fmtInt.format(c.ln)}</td>
+            <td class="num">${fmtInt.format(c.morena)}</td>
+            <td class="num">${fmtInt.format(c.oposicion)}</td>
+            <td class="num">${fmtInt.format(c.mc)}</td>
+            <td class="num">${fmtInt.format(c.pvem)}</td>
+            <td class="num">${fmtInt.format(c.pt)}</td>
+            <td class="num">${fmtInt.format(c.pes)}</td>
+            <td class="num">${fmtInt.format(c.nulos)}</td>
+            <td class="num"><strong>${fmtInt.format(c.total)}</strong></td>
+            <td class="num"><button type="button" class="btn-mini-jump" data-jump-sec="${p.seccion}">Mapa</button></td>
+          </tr>`;
+      })
+      .join("");
+  }
+
+  function switchView(viewName) {
+    state.activeView = viewName;
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      const active = btn.dataset.view === viewName;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", String(active));
     });
-    document.querySelectorAll(".tab-pane").forEach((pane) => {
-      pane.classList.toggle("active", pane.id === `pane-${tabName}`);
+    document.querySelectorAll(".view-section").forEach((sec) => {
+      sec.classList.toggle("hidden", sec.id !== `view-${viewName}`);
     });
+
+    if (viewName === "mapa" && state.map) {
+      setTimeout(() => state.map.invalidateSize(), 60);
+    } else if (viewName === "tablero") {
+      renderSummaryPane();
+    } else if (viewName === "prioridades") {
+      renderRankingTable();
+    } else if (viewName === "actas") {
+      renderActasTable();
+    } else if (viewName === "auditoria") {
+      renderAuditModal();
+    }
   }
 
   function selectSection(secId, fly = false) {
@@ -865,8 +1011,6 @@
       }
     }
     renderSectionDetail(secId);
-    renderRankingTable();
-    switchTab("seccion");
     if (window.innerWidth <= 1024) {
       const panelEl = document.getElementById("intel-panel");
       panelEl.classList.add("open");
@@ -889,6 +1033,7 @@
       renderSectionDetail(state.selectedSeccion);
     }
     renderRankingTable();
+    renderActasTable();
   }
 
   function exportFilteredCSV() {
@@ -1104,6 +1249,15 @@
   }
 
   function bindUIEvents() {
+    // Navegación principal entre las 5 pestañas
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    document.querySelectorAll("[data-jump-view]").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.jumpView));
+    });
+
     // Selector de modo (Cómputo Oficial vs Post-TESIN)
     document.querySelectorAll(".mode-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1130,32 +1284,27 @@
       refreshAll();
     });
 
-    document.getElementById("filter-dl").addEventListener("change", (e) => {
-      state.dl = e.target.value;
+    // Filtros sincronizados entre Tablero Municipal y Prioridades
+    const syncDl = (val) => {
+      state.dl = val;
+      document.getElementById("filter-dl").value = val;
+      document.getElementById("tab-filter-dl").value = val;
       refreshAll();
-    });
+    };
+    const syncTipo = (val) => {
+      state.tipo = val;
+      document.getElementById("filter-tipo").value = val;
+      document.getElementById("tab-filter-tipo").value = val;
+      refreshAll();
+    };
 
-    document.getElementById("filter-tipo").addEventListener("change", (e) => {
-      state.tipo = e.target.value;
-      refreshAll();
-    });
+    document.getElementById("filter-dl").addEventListener("change", (e) => syncDl(e.target.value));
+    document.getElementById("tab-filter-dl").addEventListener("change", (e) => syncDl(e.target.value));
+    document.getElementById("filter-tipo").addEventListener("change", (e) => syncTipo(e.target.value));
+    document.getElementById("tab-filter-tipo").addEventListener("change", (e) => syncTipo(e.target.value));
 
     document.getElementById("filter-focus").addEventListener("change", (e) => {
       state.focus = e.target.value;
-      refreshAll();
-    });
-
-    document.getElementById("btn-reset-view").addEventListener("click", () => {
-      state.dl = "ALL";
-      state.tipo = "ALL";
-      state.focus = "ALL";
-      document.getElementById("filter-dl").value = "ALL";
-      document.getElementById("filter-tipo").value = "ALL";
-      document.getElementById("filter-focus").value = "ALL";
-      document.getElementById("section-search").value = "";
-      if (state.fullBounds) {
-        state.map.flyToBounds(state.fullBounds, { padding: [20, 20], duration: 0.6 });
-      }
       refreshAll();
     });
 
@@ -1195,11 +1344,6 @@
       if (state.geoLayer) state.geoLayer.setStyle(styleFeature);
     });
 
-    // Tabs del panel
-    document.querySelectorAll(".panel-tab").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
     // Centrar sección actual
     document.getElementById("btn-focus-sec").addEventListener("click", () => {
       if (state.selectedSeccion) {
@@ -1207,46 +1351,57 @@
       }
     });
 
-    // Ranking sort y clic en fila
+    // Prioridades: orden, búsqueda y salto al mapa
     document.getElementById("ranking-sort").addEventListener("change", (e) => {
       state.rankingSort = e.target.value;
       renderRankingTable();
     });
 
+    document.getElementById("prio-search").addEventListener("input", (e) => {
+      state.prioQuery = e.target.value;
+      renderRankingTable();
+    });
+
     document.getElementById("ranking-tbody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-jump-sec]");
       const tr = e.target.closest("tr[data-sec]");
-      if (!tr) return;
-      selectSection(Number(tr.dataset.sec), true);
+      const secId = btn ? Number(btn.dataset.jumpSec) : tr ? Number(tr.dataset.sec) : null;
+      if (secId) {
+        switchView("mapa");
+        setTimeout(() => selectSection(secId, true), 90);
+      }
+    });
+
+    // Actas y casillas: búsqueda, filtro y salto al mapa
+    document.getElementById("actas-search").addEventListener("input", (e) => {
+      state.actasQuery = e.target.value;
+      renderActasTable();
+    });
+
+    document.getElementById("actas-filter").addEventListener("change", (e) => {
+      state.actasFilter = e.target.value;
+      renderActasTable();
+    });
+
+    document.getElementById("actas-tbody").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-jump-sec]");
+      if (!btn) return;
+      const secId = Number(btn.dataset.jumpSec);
+      switchView("mapa");
+      setTimeout(() => selectSection(secId, true), 90);
+    });
+
+    // Auditoría: chips de casillas anuladas saltan al mapa
+    document.getElementById("audit-annulled-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest("[data-jump-sec]");
+      if (!chip) return;
+      const secId = Number(chip.dataset.jumpSec);
+      switchView("mapa");
+      setTimeout(() => selectSection(secId, true), 90);
     });
 
     // Exportar CSV
     document.getElementById("btn-export-csv").addEventListener("click", exportFilteredCSV);
-
-    // Modal de auditoría y verificación oficial
-    const auditModal = document.getElementById("audit-modal");
-    document.getElementById("btn-open-audit").addEventListener("click", () => {
-      renderAuditModal();
-      auditModal.classList.remove("hidden");
-    });
-    document.getElementById("btn-close-audit").addEventListener("click", () => {
-      auditModal.classList.add("hidden");
-    });
-    auditModal.addEventListener("click", (e) => {
-      if (e.target === auditModal) {
-        auditModal.classList.add("hidden");
-      }
-      const chip = e.target.closest("[data-jump-sec]");
-      if (chip) {
-        auditModal.classList.add("hidden");
-        selectSection(Number(chip.dataset.jumpSec), true);
-        document.getElementById("intel-panel").classList.add("open");
-      }
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !auditModal.classList.contains("hidden")) {
-        auditModal.classList.add("hidden");
-      }
-    });
 
     // Panel móvil y tablet
     const mobileBtn = document.getElementById("btn-mobile-panel");
@@ -1362,6 +1517,7 @@
       state.map.setView([25.81, -108.99], 12);
 
       refreshAll();
+      renderAuditModal();
       document.getElementById("map-loader").classList.add("hidden");
     } catch (err) {
       console.error(err);
