@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="tactica">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Previsualización: 5 Variantes Oscuras — Atlas Electoral Ahome 2024</title>
+
+  <!-- Tipografías por variante: Space Grotesk, Newsreader, Plus Jakarta Sans, Outfit, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Phosphor Icons (Regular & Bold) -->
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
+
+  <!-- Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <style>
+    /* =====================================================================
+       SISTEMA DE 5 VARIANTES OSCURAS (ANTI-SLOP / SIN ESTÉTICA GENÉRICA)
+       ===================================================================== */
+
+    /* 1. TELEMETRÍA TÁCTICA (Industrial Brutalist UI: 0px radius, grilla 1px, rojo aviación) */
+    [data-theme="tactica"] {
+      --bg-canvas: #0c0d0e;
+      --bg-surface: #131517;
+      --bg-elevated: #191c1f;
+      --bg-hover: #212529;
+      --border-hairline: #282c31;
+      --border-strong: #3c424a;
+      --text-primary: #eceef0;
+      --text-secondary: #a1a8b0;
+      --text-muted: #6c737c;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.14);
+      --accent-text: #fca5a5;
+      --font-display: "Space Grotesk", sans-serif;
+      --font-body: "JetBrains Mono", monospace;
+      --font-mono: "JetBrains Mono", monospace;
+      --radius-outer: 0px;
+      --radius-inner: 0px;
+      --radius-pill: 0px;
+      --card-shadow: none;
+      --inner-highlight: none;
+      --bezel-pad: 0px;
+      --bezel-bg: transparent;
+      --bezel-border: transparent;
+      --header-transform: uppercase;
+      --header-tracking: 0.04em;
+      --map-bg: #0b0c0d;
+      --scanline-opacity: 0.18;
+    }
+
+    /* 2. OBSIDIANA EDITORIAL (Minimalist UI oscuro cálido: carbón + ámbar, cero sombras) */
+    [data-theme="editorial"] {
+      --bg-canvas: #141311;
+      --bg-surface: #1b1916;
+      --bg-elevated: #221f1b;
+      --bg-hover: #2a2621;
+      --border-hairline: #2d2924;
+      --border-strong: #423c34;
+      --text-primary: #ede9e2;
+      --text-secondary: #b5aea3;
+      --text-muted: #7d776e;
+      --accent: #d4a359;
+      --accent-soft: rgba(212, 163, 89, 0.14);
+      --accent-text: #ebd0a3;
+      --font-display: "Newsreader", Georgia, serif;
+      --font-body: "Plus Jakarta Sans", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+      --radius-outer: 8px;
+      --radius-inner: 6px;
+      --radius-pill: 4px;
+      --card-shadow: none;
+      --inner-highlight: none;
+      --bezel-pad: 0px;
+      --bezel-bg: transparent;
+      --bezel-border: transparent;
+      --header-transform: none;
+      --header-tracking: -0.02em;
+      --map-bg: #12110f;
+      --scanline-opacity: 0;
+    }
+
+    /* 3. DOPPELRAND HARDWARE (High-End Visual Design: doble bisel aluminio + esmeralda) */
+    [data-theme="doppelrand"] {
+      --bg-canvas: #0c0e12;
+      --bg-surface: #13161c;
+      --bg-elevated: #181c24;
+      --bg-hover: #202530;
+      --border-hairline: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --accent-text: #6ee7b7;
+      --font-display: "Outfit", sans-serif;
+      --font-body: "Outfit", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+      --radius-outer: 16px;
+      --radius-inner: 11px;
+      --radius-pill: 999px;
+      --card-shadow: 0 12px 32px rgba(4, 6, 10, 0.55);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+      --bezel-pad: 5px;
+      --bezel-bg: rgba(255, 255, 255, 0.03);
+      --bezel-border: rgba(255, 255, 255, 0.08);
+      --header-transform: none;
+      --header-tracking: -0.02em;
+      --map-bg: #0a0c10;
+      --scanline-opacity: 0;
+    }
+
+    /* 4. GRAFITO INSTITUCIONAL (Analítica sobria tipo Bloomberg/Linear: gris neutro + azul acero) */
+    [data-theme="grafito"] {
+      --bg-canvas: #111317;
+      --bg-surface: #171a20;
+      --bg-elevated: #1d2128;
+      --bg-hover: #252a33;
+      --border-hairline: #262b34;
+      --border-strong: #373e4b;
+      --text-primary: #e6e9ef;
+      --text-secondary: #9aa3b2;
+      --text-muted: #687282;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --accent-text: #93c5fd;
+      --font-display: "Plus Jakarta Sans", sans-serif;
+      --font-body: "Plus Jakarta Sans", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+      --radius-outer: 6px;
+      --radius-inner: 5px;
+      --radius-pill: 5px;
+      --card-shadow: 0 4px 18px rgba(8, 10, 14, 0.35);
+      --inner-highlight: none;
+      --bezel-pad: 0px;
+      --bezel-bg: transparent;
+      --bezel-border: transparent;
+      --header-transform: none;
+      --header-tracking: -0.015em;
+      --map-bg: #0f1115;
+      --scanline-opacity: 0;
+    }
+
+    /* 5. BOSQUE NOCTURNO (Pizarra-pino profundo + menta mineral desaturado) */
+    [data-theme="bosque"] {
+      --bg-canvas: #0d1311;
+      --bg-surface: #131b18;
+      --bg-elevated: #18231f;
+      --bg-hover: #202e29;
+      --border-hairline: #22302b;
+      --border-strong: #32463f;
+      --text-primary: #e7ece9;
+      --text-secondary: #9cb0a8;
+      --text-muted: #687d75;
+      --accent: #52b788;
+      --accent-soft: rgba(82, 183, 136, 0.15);
+      --accent-text: #95d5b2;
+      --font-display: "Outfit", sans-serif;
+      --font-body: "Plus Jakarta Sans", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+      --radius-outer: 10px;
+      --radius-inner: 8px;
+      --radius-pill: 6px;
+      --card-shadow: 0 8px 24px rgba(5, 10, 8, 0.45);
+      --inner-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      --bezel-pad: 0px;
+      --bezel-bg: transparent;
+      --bezel-border: transparent;
+      --header-transform: none;
+      --header-tracking: -0.015em;
+      --map-bg: #0b100e;
+      --scanline-opacity: 0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Textura sutil física (grano fijo sin afectar scroll) */
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.03;
+      background-image: radial-gradient(rgba(255,255,255,0.6) 0.5px, transparent 0.5px);
+      background-size: 4px 4px;
+    }
+
+    .scanlines-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 89;
+      opacity: var(--scanline-opacity);
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.16) 2px,
+        rgba(0, 0, 0, 0.16) 4px
+      );
+      transition: opacity 0.25s ease;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* SELECTOR DE PREVISUALIZACIÓN (BARRA SUPERIOR DEDICADA) */
+    .preview-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background: #070809;
+      border-bottom: 1px solid #23262b;
+      z-index: 40;
+      flex-wrap: wrap;
+    }
+
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      color: #a1a8b0;
+    }
+
+    .preview-meta strong {
+      color: #ffffff;
+    }
+
+    .theme-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 5px;
+      border: 1px solid #2d3138;
+      background: #14161a;
+      color: #b8bfc9;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .theme-pill:hover {
+      border-color: #6b7280;
+      color: #ffffff;
+    }
+
+    .theme-pill.active {
+      background: #ffffff;
+      color: #0b0c0e;
+      border-color: #ffffff;
+    }
+
+    .swatch-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .back-light-link {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.73rem;
+      color: #93c5fd;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .back-light-link:hover {
+      text-decoration: underline;
+    }
+
+    /* TOPBAR DEL PROYECTO */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-inner);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      text-transform: var(--header-transform);
+      letter-spacing: var(--header-tracking);
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tech-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent);
+      font-family: var(--font-body);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* WORKSPACE */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      min-height: 0;
+    }
+
+    .map-stage {
+      position: relative;
+      background: var(--map-bg);
+      padding: var(--bezel-pad);
+    }
+
+    .map-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius-outer);
+      overflow: hidden;
+      border: 1px solid var(--border-hairline);
+      position: relative;
+      background: var(--map-bg);
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: var(--map-bg);
+    }
+
+    /* Controles flotantes del mapa */
+    .map-layer-bar {
+      position: absolute;
+      top: 12px;
+      left: 52px;
+      right: 12px;
+      z-index: 500;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      pointer-events: auto;
+    }
+
+    .map-chip {
+      border: 1px solid var(--border-strong);
+      background: rgba(16, 18, 22, 0.88);
+      backdrop-filter: blur(8px);
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .map-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0b0c0e;
+    }
+
+    .map-legend {
+      position: absolute;
+      bottom: 16px;
+      left: 14px;
+      z-index: 500;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-inner);
+      padding: 10px 12px;
+      box-shadow: var(--card-shadow);
+      min-width: 210px;
+    }
+
+    .legend-title {
+      margin: 0 0 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      text-transform: var(--header-transform);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .legend-swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* PANEL LATERAL */
+    .intel-panel {
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-hairline);
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Wrapper Double-Bezel (solo visible en variante Doppelrand) */
+    .bezel-wrap {
+      padding: var(--bezel-pad);
+      background: var(--bezel-bg);
+      border: 1px solid var(--bezel-border);
+      border-radius: var(--radius-outer);
+    }
+
+    .panel-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-inner);
+      padding: 13px;
+      box-shadow: var(--card-shadow), var(--inner-highlight);
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--accent-text);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .panel-h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: var(--header-tracking);
+      text-transform: var(--header-transform);
+      line-height: 1.15;
+    }
+
+    .panel-desc {
+      margin: 5px 0 0;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .kpi-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-inner);
+      padding: 10px;
+    }
+
+    .kpi-lbl {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-val {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kpi-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    /* Barras de candidatos */
+    .cand-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .cand-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.77rem;
+      margin-bottom: 4px;
+    }
+
+    .cand-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .cand-track {
+      height: 6px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .cand-fill {
+      height: 100%;
+    }
+
+    /* Tabla de muestra */
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+    }
+
+    .mini-table th {
+      text-align: left;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      padding: 6px 5px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .mini-table th.num, .mini-table td.num {
+      text-align: right;
+      font-family: var(--font-mono);
+    }
+
+    .mini-table td {
+      padding: 6px 5px;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+    }
+
+    .mini-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 52% 48%;
+      }
+      .intel-panel {
+        border-left: 0;
+        border-top: 1px solid var(--border-hairline);
+      }
+      .brand-sub, .tech-badge {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise-overlay" aria-hidden="true"></div>
+  <div class="scanlines-overlay" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Selector rápido de las 5 variantes oscuras -->
+    <div class="preview-switcher">
+      <div class="preview-meta">
+        <span>PREVISUALIZACIÓN OSCURA:</span>
+        <strong id="active-theme-name">1. Telemetría Táctica</strong>
+        <span id="active-theme-origin">· industrial-brutalist-ui</span>
+      </div>
+
+      <div class="theme-pills" role="tablist" aria-label="Variantes oscuras">
+        <button type="button" class="theme-pill active" data-theme-pick="tactica">
+          <span class="swatch-dot" style="background:#ef4444"></span> 1. Telemetría Táctica
+        </button>
+        <button type="button" class="theme-pill" data-theme-pick="editorial">
+          <span class="swatch-dot" style="background:#d4a359"></span> 2. Obsidiana Editorial
+        </button>
+        <button type="button" class="theme-pill" data-theme-pick="doppelrand">
+          <span class="swatch-dot" style="background:#34d399"></span> 3. Doppelrand Hardware
+        </button>
+        <button type="button" class="theme-pill" data-theme-pick="grafito">
+          <span class="swatch-dot" style="background:#60a5fa"></span> 4. Grafito Institucional
+        </button>
+        <button type="button" class="theme-pill" data-theme-pick="bosque">
+          <span class="swatch-dot" style="background:#52b788"></span> 5. Bosque Nocturno
+        </button>
+      </div>
+
+      <a href="./index.html" class="back-light-link">← Volver al sitio actual</a>
+    </div>
+
+    <!-- Topbar de la app -->
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark"><i class="ph-bold ph-polygon"></i></div>
+        <div>
+          <h1 class="brand-title">Atlas Electoral Ahome · 2024</h1>
+          <p class="brand-sub">477 secciones electorales · Cómputo IEES + Lista Nominal INE</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="tech-badge">[ MUN: 001 / SIN ]</span>
+        <button type="button" class="btn-accent">
+          <i class="ph-bold ph-shield-check"></i> Cuadre IEES: 0 dif.
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace: Mapa real + Panel lateral -->
+    <main class="workspace">
+      <div class="map-stage">
+        <div class="map-inner">
+          <div class="map-layer-bar">
+            <button type="button" class="map-chip active" data-layer="ganador">Ganador</button>
+            <button type="button" class="map-chip" data-layer="bisagra">Secciones Bisagra (&lt;5%)</button>
+            <button type="button" class="map-chip" data-layer="abstencion">Abstencionismo</button>
+            <button type="button" class="map-chip" data-layer="prioridad">Prioridad Estratégica</button>
+          </div>
+
+          <div id="map"></div>
+
+          <aside class="map-legend" id="map-legend">
+            <h4 class="legend-title">Ganador por Sección</h4>
+            <div class="legend-row"><span class="legend-swatch" style="background:#9e2248"></span> Morena (288 secciones)</div>
+            <div class="legend-row"><span class="legend-swatch" style="background:#2563eb"></span> Fuerza y Corazón (183 secciones)</div>
+            <div class="legend-row"><span class="legend-swatch" style="background:#d97706"></span> Empate / Sin cómputo (6)</div>
+          </aside>
+        </div>
+      </div>
+
+      <aside class="intel-panel">
+        <div class="bezel-wrap">
+          <div class="panel-card">
+            <div class="section-eyebrow" id="design-rationale">ARQUITECTURA TÁCTICA · ESQUINAS 90°</div>
+            <h2 class="panel-h2" id="sec-title">Total Municipal · Ahome</h2>
+            <p class="panel-desc" id="sec-desc">Haz clic en cualquier sección del mapa para ver sus actas reales o cambia de variante arriba para comparar el diseño.</p>
+          </div>
+        </div>
+
+        <div class="bezel-wrap">
+          <div class="panel-card">
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <span class="kpi-lbl">Votación Total</span>
+                <span class="kpi-val" id="kpi-votos">196,057</span>
+                <span class="kpi-sub">716 actas IEES</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-lbl">Participación</span>
+                <span class="kpi-val" id="kpi-part">55.38%</span>
+                <span class="kpi-sub">352,918 Lista Nominal</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-lbl">Diferencia 1º vs 2º</span>
+                <span class="kpi-val" id="kpi-margen">+4,179</span>
+                <span class="kpi-sub">2.13% margen global</span>
+              </div>
+              <div class="kpi-box">
+                <span class="kpi-lbl">Secc. Bisagra</span>
+                <span class="kpi-val" id="kpi-bisagra">83</span>
+                <span class="kpi-sub">Definidas por &lt;5%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-wrap">
+          <div class="panel-card">
+            <div class="section-eyebrow">DESGLOSE POR FUERZA</div>
+            <div class="cand-list" id="cand-list">
+              <div>
+                <div class="cand-meta"><span class="cand-name">MORENA · G. Vargas</span><span class="mono">83,213 (42.4%)</span></div>
+                <div class="cand-track"><div class="cand-fill" style="width:100%;background:#b93158"></div></div>
+              </div>
+              <div>
+                <div class="cand-meta"><span class="cand-name">PAN-PRI-PRD-PAS · M. Vázquez</span><span class="mono">79,034 (40.3%)</span></div>
+                <div class="cand-track"><div class="cand-fill" style="width:94.9%;background:#3b82f6"></div></div>
+              </div>
+              <div>
+                <div class="cand-meta"><span class="cand-name">Movimiento Ciudadano · H. Álvarez</span><span class="mono">10,959 (5.6%)</span></div>
+                <div class="cand-track"><div class="cand-fill" style="width:13.2%;background:#f97316"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bezel-wrap">
+          <div class="panel-card">
+            <div class="section-eyebrow">TOP SECCIONES PRIORITARIAS</div>
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>Secc.</th>
+                  <th>Colonia / Zona</th>
+                  <th class="num">Margen</th>
+                  <th class="num">Abst.</th>
+                </tr>
+              </thead>
+              <tbody id="top-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="./data/ahome_bundle.js"></script>
+  <script>
+    (() => {
+      const THEME_META = {
+        tactica: {
+          name: "1. Telemetría Táctica",
+          origin: "· industrial-brutalist-ui (0px, grilla 1px, rojo aviación)",
+          rationale: "ARQUITECTURA TÁCTICA · ESQUINAS 90°",
+        },
+        editorial: {
+          name: "2. Obsidiana Editorial",
+          origin: "· minimalist-ui oscuro cálido (Newsreader serif + ámbar)",
+          rationale: "INFORME EJECUTIVO · CARBÓN CÁLIDO",
+        },
+        doppelrand: {
+          name: "3. Doppelrand Hardware",
+          origin: "· high-end-visual-design (doble bisel maquinado + esmeralda)",
+          rationale: "DOBLE BISEL ANODIZADO · RELOJERÍA",
+        },
+        grafito: {
+          name: "4. Grafito Institucional",
+          origin: "· redesign-existing-projects (neutro frío + azul acero)",
+          rationale: "ESTACIÓN ANALÍTICA · CERO DISTRACCIONES",
+        },
+        bosque: {
+          name: "5. Bosque Nocturno",
+          origin: "· paleta orgánica pino-pizarra + menta mineral",
+          rationale: "CARTOGRAFÍA NOCTURNA · BAJA FATIGA",
+        },
+      };
+
+      const fmt = new Intl.NumberFormat("es-MX");
+      let activeLayer = "ganador";
+      let geoLayer = null;
+
+      // Mapa con mosaicos oscuros gratuitos (CartoDB Dark Matter, sin API key)
+      const map = L.map("map", { center: [25.805, -108.995], zoom: 12, preferCanvas: true });
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        attribution: "&copy; OpenStreetMap &copy; CARTO",
+        subdomains: "abcd",
+        maxZoom: 19,
+      }).addTo(map);
+
+      function getColor(p) {
+        if (activeLayer === "bisagra") {
+          if (p.margen_pct < 2.5) return "#ef4444";
+          if (p.margen_pct < 5) return "#f59e0b";
+          if (p.margen_pct < 10) return "#fde68a";
+          return "#334155";
+        }
+        if (activeLayer === "abstencion") {
+          if (p.abstencion_pct >= 55) return "#c2410c";
+          if (p.abstencion_pct >= 46) return "#ea580c";
+          if (p.abstencion_pct >= 38) return "#fdba74";
+          return "#334155";
+        }
+        if (activeLayer === "prioridad") {
+          if (p.indice_prioridad >= 70) return "#10b981";
+          if (p.indice_prioridad >= 55) return "#059669";
+          if (p.indice_prioridad >= 42) return "#6ee7b7";
+          return "#1e293b";
+        }
+        if (p.ganador === "morena") return p.margen_pct >= 12 ? "#9e2248" : "#cf5c7e";
+        if (p.ganador === "oposicion") return p.margen_pct >= 12 ? "#1d4ed8" : "#60a5fa";
+        return "#d97706";
+      }
+
+      if (window.__AHOME_GEOJSON__) {
+        const features = window.__AHOME_GEOJSON__.features;
+        geoLayer = L.geoJSON(window.__AHOME_GEOJSON__, {
+          style: (f) => ({
+            fillColor: getColor(f.properties),
+            fillOpacity: 0.72,
+            color: "#0b0c0e",
+            weight: 0.85,
+          }),
+          onEachFeature: (f, lyr) => {
+            lyr.on("click", () => {
+              const p = f.properties;
+              document.getElementById("sec-title").textContent = `Sección ${p.seccion} · ${p.colonia}`;
+              document.getElementById("sec-desc").textContent = `${p.localidad} · Distrito Local 0${p.distrito_local} · ${p.clasificacion}`;
+              document.getElementById("kpi-votos").textContent = fmt.format(p.votos.total);
+              document.getElementById("kpi-part").textContent = `${p.participacion_pct.toFixed(1)}%`;
+              document.getElementById("kpi-margen").textContent = `${p.margen_pct.toFixed(1)}%`;
+              document.getElementById("kpi-bisagra").textContent = `${p.indice_prioridad}`;
+
+              const maxV = Math.max(1, p.votos.morena, p.votos.oposicion);
+              document.getElementById("cand-list").innerHTML = `
+                <div>
+                  <div class="cand-meta"><span class="cand-name">MORENA</span><span class="mono">${fmt.format(p.votos.morena)} (${p.pct_morena}%)</span></div>
+                  <div class="cand-track"><div class="cand-fill" style="width:${(p.votos.morena/maxV)*100}%;background:#b93158"></div></div>
+                </div>
+                <div>
+                  <div class="cand-meta"><span class="cand-name">PAN-PRI-PRD-PAS</span><span class="mono">${fmt.format(p.votos.oposicion)} (${p.pct_oposicion}%)</span></div>
+                  <div class="cand-track"><div class="cand-fill" style="width:${(p.votos.oposicion/maxV)*100}%;background:#3b82f6"></div></div>
+                </div>
+                <div>
+                  <div class="cand-meta"><span class="cand-name">MC</span><span class="mono">${fmt.format(p.votos.mc)} (${p.pct_mc}%)</span></div>
+                  <div class="cand-track"><div class="cand-fill" style="width:${(p.votos.mc/maxV)*100}%;background:#f97316"></div></div>
+                </div>`;
+            });
+          },
+        }).addTo(map);
+
+        // Poblar tabla top 5 prioridad
+        const top5 = [...features]
+          .sort((a, b) => b.properties.indice_prioridad - a.properties.indice_prioridad)
+          .slice(0, 5);
+        document.getElementById("top-tbody").innerHTML = top5
+          .map(({ properties: p }) => `
+            <tr>
+              <td class="mono"><strong>${p.seccion}</strong></td>
+              <td>${p.colonia}</td>
+              <td class="num">${p.margen_pct.toFixed(1)}%</td>
+              <td class="num">${fmt.format(p.abstencion_votos)}</td>
+            </tr>`)
+          .join("");
+      }
+
+      // Cambio de variante oscura en 1 clic
+      document.querySelectorAll(".theme-pill").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          const t = pill.dataset.themePick;
+          document.documentElement.setAttribute("data-theme", t);
+          document.querySelectorAll(".theme-pill").forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+          document.getElementById("active-theme-name").textContent = THEME_META[t].name;
+          document.getElementById("active-theme-origin").textContent = THEME_META[t].origin;
+          document.getElementById("design-rationale").textContent = THEME_META[t].rationale;
+          setTimeout(() => map.invalidateSize(), 60);
+        });
+      });
+
+      // Cambio de capa en el mapa
+      document.querySelectorAll(".map-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          activeLayer = chip.dataset.layer;
+          document.querySelectorAll(".map-chip").forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          if (geoLayer) {
+            geoLayer.setStyle((f) => ({
+              fillColor: getColor(f.properties),
+              fillOpacity: 0.72,
+              color: "#0b0c0e",
+              weight: 0.85,
+            }));
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
