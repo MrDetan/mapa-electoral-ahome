@@ -1,0 +1,260 @@
+{
+  "distrito_federal": "02 Distrito Electoral Federal (Los Mochis)",
+  "estado": "Sinaloa",
+  "eleccion": "Diputaciones Federales MR 2024",
+  "candidata_ganadora": "Ana Elizabeth Ayala Leyva (Morena)",
+  "fecha_jornada": "2024-06-02",
+  "secciones_total": 484,
+  "secciones_ahome": 477,
+  "secciones_jjr": 7,
+  "casillas_territoriales": 730,
+  "mesa_voto_anticipado": {
+    "morena": 10,
+    "oposicion": 2,
+    "pan": 1,
+    "pri": 1,
+    "prd": 0,
+    "coal_combos": 0,
+    "mc": 0,
+    "pvem": 1,
+    "pt": 1,
+    "nr": 0,
+    "nulos": 2,
+    "total": 16,
+    "casillas": 1
+  },
+  "casillas_anuladas_tepjf": 1,
+  "casillas_anuladas_codigos": [
+    "7-B"
+  ],
+  "votos_casillas_especiales": 3827,
+  "lista_nominal_total": 357840,
+  "participacion_distrital_pct": 55.91,
+  "abstencion_distrital_votos": 157765,
+  "secciones_bisagra_5pct": 22,
+  "secciones_ganadas_por_fuerza": {
+    "oposicion": 65,
+    "morena": 416,
+    "EMPATE": 1,
+    "pt": 1,
+    "pvem": 1
+  },
+  "candidaturas": [
+    {
+      "key": "morena",
+      "short": "MORENA",
+      "name": "Ana Elizabeth Ayala Leyva",
+      "party_label": "Morena",
+      "color": "#8B1E3F"
+    },
+    {
+      "key": "oposicion",
+      "short": "PAN-PRI-PRD",
+      "name": "Brenda Elisa Látigo Ruiz",
+      "party_label": "Fuerza y Corazón por México (PAN-PRI-PRD)",
+      "color": "#1D4ED8"
+    },
+    {
+      "key": "mc",
+      "short": "MC",
+      "name": "Bárbara Fox Mora",
+      "party_label": "Movimiento Ciudadano",
+      "color": "#EA580C"
+    },
+    {
+      "key": "pvem",
+      "short": "PVEM",
+      "name": "Gilberto Esquer Suárez",
+      "party_label": "Partido Verde (PVEM)",
+      "color": "#16A34A"
+    },
+    {
+      "key": "pt",
+      "short": "PT",
+      "name": "Luis Manuel Rivera Villela",
+      "party_label": "Partido del Trabajo (PT)",
+      "color": "#DC2626"
+    }
+  ],
+  "totales_computo_oficial": {
+    "morena": 102435,
+    "oposicion": 52793,
+    "pan": 26083,
+    "pri": 21411,
+    "prd": 2100,
+    "coal_combos": 3199,
+    "mc": 15846,
+    "pvem": 12691,
+    "pt": 9275,
+    "nr": 90,
+    "nulos": 10788,
+    "total": 203918,
+    "casillas": 731
+  },
+  "totales_post_tepjf": {
+    "morena": 102229,
+    "oposicion": 52718,
+    "pan": 26050,
+    "pri": 21379,
+    "prd": 2096,
+    "coal_combos": 3193,
+    "mc": 15825,
+    "pvem": 12671,
+    "pt": 9262,
+    "nr": 90,
+    "nulos": 10770,
+    "total": 203565,
+    "casillas": 730
+  },
+  "comparativa_ahome_477": {
+    "secciones_comparadas_ahome": 477,
+    "votos_ana_ayala_en_ahome": 100971,
+    "votos_alcaldia_morena_en_ahome": 83201,
+    "diferencia_votos_ana_vs_alcaldia_en_ahome": 17770,
+    "pct_ana_ayala_en_ahome": 50.15,
+    "pct_alcaldia_morena_en_ahome": 42.44,
+    "secciones_ana_supera_alcaldia": 422,
+    "desglose_cruce_ganador": {
+      "SOLO_ALCALDIA": 2,
+      "AMBOS_OPOSICION": 63,
+      "SOLO_ANA_AYALA": 123,
+      "AMBOS_MORENA": 286,
+      "OTRO": 3
+    }
+  },
+  "auditoria": {
+    "generado_utc": "2026-12-17 22:24:54 UTC",
+    "estado_verificacion": "CUADRE EXACTO 100.00% CONTRA INE (0 VOTOS DE DIFERENCIA)",
+    "actas_totales": 731,
+    "secciones_territoriales": 484,
+    "mesa_voto_anticipado": "250153A0100 (Voto Anticipado - 16 votos)",
+    "sentencia_tribunales": {
+      "expediente_tepjf": "SG-JIN-92/2024 (Sala Regional Guadalajara del TEPJF, 18 de julio de 2024)",
+      "casillas_anuladas": [
+        "7-B"
+      ],
+      "nota_juridica": "Sentencia de la Sala Regional Guadalajara del TEPJF del 18 de julio de 2024 en el expediente SG-JIN-92/2024 (SG-JIN-0092-2024): declaró la nulidad únicamente de la casilla 7-B (0007 Básica 01) por integración indebida de mesa directiva y confirmó la validez de la elección y constancia de mayoría a favor de Ana Elizabeth Ayala Leyva (Morena)."
+    },
+    "sabana_cruda_descargable": {
+      "archivo": "./data/distrito02_sabana_casillas_2024_oficial.csv",
+      "bytes": 130366,
+      "sha256": "c843e0526a9d5c632bd5b8d3f991c4a55661227917c93dfe800255ba6c5c0b6f"
+    },
+    "repositorio_codigo_abierto": "https://github.com/MrDetan/mapa-electoral-ahome",
+    "conciliacion_oficial": [
+      {
+        "concepto": "Morena (Ana Elizabeth Ayala Leyva)",
+        "computo_mapa": 102435,
+        "computo_ine": 102435,
+        "post_tepjf_mapa": 102229,
+        "post_tepjf_oficial": 102229,
+        "dif_computo": 0,
+        "dif_post_tepjf": 0
+      },
+      {
+        "concepto": "Fuerza y Corazón por México (Brenda E. Látigo · PAN+PRI+PRD)",
+        "computo_mapa": 52793,
+        "computo_ine": 52793,
+        "post_tepjf_mapa": 52718,
+        "post_tepjf_oficial": 52718,
+        "dif_computo": 0,
+        "dif_post_tepjf": 0
+      },
+      {
+        "concepto": "Movimiento Ciudadano (Bárbara Fox Mora)",
+        "computo_mapa": 15846,
+        "computo_ine": 15846,
+        "post_tepjf_mapa": 15825,
+        "post_tepjf_oficial": 15825,
+        "dif_computo": 0,
+        "dif_post_tepjf": 0
+      },
+      {
+        "concepto": "Partido Verde - PVEM (Gilberto Esquer Suárez)",
+        "computo_mapa": 12691,
+        "computo_ine": 12691,
+        "post_tepjf_mapa": 12671,
+        "post_tepjf_oficial": 12671,
+        "dif_computo": 0,
+        "dif_post_tepjf": 0
+      },
+      {
+        "concepto": "Partido del Trabajo - PT (Luis M. Rivera Villela)",
+        "computo_mapa": 9275,
+        "computo_ine": 9275,
+        "post_tepjf_mapa": 9262,
+        "post_tepjf_oficial": 9262,
+        "dif_computo": 0,
+        "dif_post_tepjf": 0
+      },
+      {
+        "concepto": "Candidaturas No Registradas",
+        "computo_mapa": 90,
+        "computo_ine": 90,
+        "post_tepjf_mapa": 90,
+        "post_tepjf_oficial": 90,
+        "dif_computo": 0,
+        "dif_post_tepjf": 0
+      },
+      {
+        "concepto": "Votos Nulos",
+        "computo_mapa": 10788,
+        "computo_ine": 10788,
+        "post_tepjf_mapa": 10770,
+        "post_tepjf_oficial": 10770,
+        "dif_computo": 0,
+        "dif_post_tepjf": 0
+      },
+      {
+        "concepto": "TOTAL DISTRITO FEDERAL 02 SINALOA (731 actas)",
+        "computo_mapa": 203918,
+        "computo_ine": 203918,
+        "post_tepjf_mapa": 203565,
+        "post_tepjf_oficial": 203565,
+        "es_total": true,
+        "dif_computo": 0,
+        "dif_post_tepjf": 0
+      }
+    ],
+    "documentos_oficiales": [
+      {
+        "titulo": "Base de Datos Oficial Cómputos Distritales PEF 2024 — Diputaciones (ZIP/CSV)",
+        "institucion": "INE",
+        "dominio": "computos2024.ine.mx",
+        "url": "https://computos2024.ine.mx/20240608_2030_COMPUTOS.zip",
+        "archivo_local": "20240608_2030_COMPUTOS.zip",
+        "descripcion": "Fuente oficial primaria del INE con las 731 actas de Diputaciones Federales del Distrito 02 de Sinaloa.",
+        "bytes": 18201180,
+        "sha256": "f0b0f90483720374eaac50cfb356b43425697fabfa3f963d22a5b8f2d849312f"
+      },
+      {
+        "titulo": "Catálogo Oficial de Casillas y Lista Nominal PEF 2024 (ZIP/CSV)",
+        "institucion": "INE",
+        "dominio": "computos2024.ine.mx",
+        "url": "https://computos2024.ine.mx/20240602_CATALOGO_CASILLAS_PEF24.zip",
+        "archivo_local": "20240602_CATALOGO_CASILLAS_PEF24.zip",
+        "descripcion": "Lista Nominal definitiva y adscripción municipal (Ahome y Juan José Ríos) de las 484 secciones del Distrito 02.",
+        "bytes": 1537404,
+        "sha256": "91f11199c72ac5bf87652d3ad1dc3ba9afeaca47a263006a3f6156b41d45f69b"
+      },
+      {
+        "titulo": "Encarte Oficial de Ubicación de Casillas Sinaloa 2024 (PDF)",
+        "institucion": "INE / IEES Sinaloa",
+        "dominio": "www.ieesinaloa.mx",
+        "url": "https://www.ieesinaloa.mx/wp-content/uploads/2024/04/UBICACION-E-INTEGRACION-DE-MESAS-DIRECTIVAS-DE-CASILLAS-ENCARTE.pdf",
+        "archivo_local": "encarte_sinaloa_2024.pdf",
+        "descripcion": "Domicilio, colonia, localidad y referencia pública de cada sección del 02 Distrito Electoral Federal.",
+        "bytes": 3026534,
+        "sha256": "778f91dc6242a027f9c4cf632c3ce15996517040a728b3c799cc19af87a1f728"
+      },
+      {
+        "titulo": "Portal Oficial Cómputos Distritales 2024 — Distrito 02 Los Mochis",
+        "institucion": "INE",
+        "dominio": "computos2024.ine.mx",
+        "url": "https://computos2024.ine.mx/diputaciones/detalle/entidad/25/distrito/2/candidatura",
+        "archivo_local": "",
+        "descripcion": "Consulta pública interactiva del INE para el 02 Consejo Distrital en Sinaloa (Los Mochis)."
+      }
+    ]
+  }
+}

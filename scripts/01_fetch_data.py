@@ -50,6 +50,15 @@ SOURCES = [
         "official_domain": True,
     },
     {
+        "id": "ine_computos_federales_2024",
+        "institution": "INE Cómputos Distritales 2024 (Servidor Oficial .mx)",
+        "name": "Base de Datos Oficial Cómputos Distritales PEF 2024 — Diputaciones Federales (ZIP/CSV)",
+        "url": "https://computos2024.ine.mx/20240608_2030_COMPUTOS.zip",
+        "dest": "20240608_2030_COMPUTOS.zip",
+        "verify_ssl": False,
+        "official_domain": True,
+    },
+    {
         "id": "iees_encarte_ubicacion_2024",
         "institution": "IEES Sinaloa / INE (Servidor Oficial .mx)",
         "name": "Encarte Oficial de Ubicación de Mesas Directivas de Casilla 2024 (PDF)",

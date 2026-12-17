@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atlas Electoral Ahome 2024</title>
-  <meta name="description" content="Mapa electoral por sección de Ahome, Sinaloa (Ayuntamiento 2024). Resultados oficiales IEES / INE." />
+  <meta name="description" content="Mapa electoral por sección de Ahome y Distrito Federal 02 Sinaloa (Ayuntamiento 2024 y Diputación Federal Ana Ayala). Resultados oficiales IEES / INE." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -34,7 +34,7 @@
         </div>
         <div>
           <h1 class="brand-title">Atlas Electoral Ahome</h1>
-          <p class="brand-subtitle">Ayuntamiento 2024 · 477 Secciones · 716 Actas IEES / INE</p>
+          <p class="brand-subtitle" id="brand-subtitle">Ayuntamiento 2024 · 477 Secciones · 716 Actas IEES / INE</p>
         </div>
       </button>
 
@@ -62,11 +62,20 @@
       </nav>
 
       <div class="topbar-actions">
+        <div class="segmented-mode" id="election-switch" role="group" aria-label="Elección 2024">
+          <button type="button" class="elec-btn active" data-election="ayun" title="Ayuntamiento de Ahome 2024 (IEES)">
+            Alcaldía
+          </button>
+          <button type="button" class="elec-btn" data-election="df02" title="Diputación Federal Distrito 02 Sinaloa — Ana Ayala (INE)">
+            Dip. Fed. 02
+          </button>
+        </div>
+
         <div class="segmented-mode" role="group" aria-label="Base de cómputo">
-          <button type="button" class="mode-btn active" data-mode="computo" title="Cómputo Municipal Oficial (196,057 votos)">
+          <button type="button" id="btn-mode-oficial" class="mode-btn active" data-mode="computo" title="Cómputo Oficial">
             Oficial
           </button>
-          <button type="button" class="mode-btn" data-mode="post_tesin" title="Descuenta 11 casillas anuladas por TESIN (193,871 votos)">
+          <button type="button" id="btn-mode-post" class="mode-btn" data-mode="post" title="Post-Tribunal (casillas anuladas descontadas)">
             Post-TESIN
           </button>
         </div>
@@ -87,6 +96,7 @@
             <button type="button" class="layer-pill" data-layer="participacion">Participación</button>
             <button type="button" class="layer-pill" data-layer="fuerza">Por Partido</button>
             <button type="button" class="layer-pill" data-layer="padron">Padrón</button>
+            <button type="button" class="layer-pill layer-pill-comp" data-layer="comparativa" title="Compara votación de Ana Ayala (Dip. Fed. 02) contra Alcaldía Ahome en cada sección">Ana vs. Alcaldía</button>
           </div>
 
           <div class="map-controls-right">
@@ -110,27 +120,28 @@
         </div>
 
         <div id="party-select-wrap" class="party-pills-row hidden" role="tablist" aria-label="Seleccionar partido">
-          <button type="button" class="layer-pill party-pill active" data-party="morena">Morena</button>
-          <button type="button" class="layer-pill party-pill" data-party="oposicion">PAN-PRI-PRD-PAS</button>
+          <button type="button" class="layer-pill party-pill active" data-party="morena" id="pp-morena">Morena</button>
+          <button type="button" class="layer-pill party-pill" data-party="oposicion" id="pp-oposicion">PAN-PRI-PRD-PAS</button>
           <button type="button" class="layer-pill party-pill" data-party="pan">PAN (solo)</button>
           <button type="button" class="layer-pill party-pill" data-party="pri">PRI (solo)</button>
-          <button type="button" class="layer-pill party-pill" data-party="pas">PAS (solo)</button>
+          <button type="button" class="layer-pill party-pill" data-party="pas" id="pp-pas">PAS (solo)</button>
           <button type="button" class="layer-pill party-pill" data-party="prd">PRD (solo)</button>
           <button type="button" class="layer-pill party-pill" data-party="mc">MC</button>
           <button type="button" class="layer-pill party-pill" data-party="pvem">PVEM</button>
           <button type="button" class="layer-pill party-pill" data-party="pt">PT</button>
-          <button type="button" class="layer-pill party-pill" data-party="pes">PES</button>
+          <button type="button" class="layer-pill party-pill" data-party="pes" id="pp-pes">PES</button>
         </div>
       </div>
 
       <main class="workspace">
         <div class="map-container">
-          <div id="map" role="application" aria-label="Mapa electoral de Ahome"></div>
+          <div id="map" role="application" aria-label="Mapa electoral de Ahome y Distrito Federal 02"></div>
 
           <div class="map-floating-tools">
             <div class="quick-zoom-group">
               <button type="button" id="btn-zoom-mochis" class="map-chip">Los Mochis</button>
               <button type="button" id="btn-zoom-ahome" class="map-chip active">Todo Ahome</button>
+              <button type="button" id="btn-zoom-df02" class="map-chip hidden" title="Incluye las 7 secciones de Juan José Ríos del Distrito Federal 02">Todo Dtto. 02</button>
             </div>
 
             <div class="basemap-control">
@@ -154,7 +165,7 @@
           <div id="map-loader" class="map-loader">
             <div class="loader-card">
               <div class="loader-bar"></div>
-              <p class="loader-title">Cargando mapa de Ahome...</p>
+              <p class="loader-title">Cargando mapa electoral...</p>
             </div>
           </div>
         </div>
@@ -215,8 +226,11 @@
                 </div>
               </div>
 
+              <!-- Bloque comparativo Ana Ayala vs Alcaldía en esta sección -->
+              <div id="sec-comp-box" class="comp-box hidden"></div>
+
               <div class="section-block">
-                <h3>Resultados</h3>
+                <h3 id="sec-results-heading">Resultados</h3>
                 <div id="sec-bars" class="bars-stack"></div>
               </div>
 
@@ -311,7 +325,7 @@
           <div class="panel-box">
             <div class="block-title-row">
               <h3>Coalición Opositora</h3>
-              <span class="small-note">PAN · PRI · PAS · PRD</span>
+              <span class="small-note" id="coalition-parties-note">PAN · PRI · PAS · PRD</span>
             </div>
             <div id="coalition-breakdown" class="mini-grid"></div>
 
@@ -322,6 +336,14 @@
               <div id="sections-won-strip" class="won-strip"></div>
             </div>
           </div>
+        </div>
+
+        <div class="panel-box" id="tablero-comp-panel">
+          <div class="block-title-row">
+            <h3>Comparativa en Ahome (477 Secciones): Ana Ayala vs. Alcaldía 2024</h3>
+            <span class="small-note mono">Misma jornada · 2 junio 2024</span>
+          </div>
+          <div id="tablero-comp-grid" class="kpi-grid kpi-grid-4"></div>
         </div>
 
         <div class="panel-box">
@@ -395,7 +417,8 @@
               <option value="BISAGRA">Bisagra (&lt;5%)</option>
               <option value="COMPETIDA">Margen &lt;10%</option>
               <option value="ALTA_ABST">Abstención &gt;48%</option>
-              <option value="ANULADAS">Anuladas TESIN</option>
+              <option value="SOLO_ANA">Voto cruzado: Ganó Ana / Perdió Alcaldía</option>
+              <option value="ANULADAS" id="opt-focus-anuladas">Anuladas Tribunal</option>
             </select>
           </div>
           <div class="filter-item">
@@ -405,6 +428,7 @@
               <option value="bisagra">Menor Margen</option>
               <option value="abstencion">Mayor Abstención</option>
               <option value="ln">Mayor Padrón</option>
+              <option value="dif_ana">Mayor ventaja Ana vs. Alcaldía</option>
               <option value="morena_votos">Votos Morena</option>
               <option value="oposicion_votos">Votos Coalición</option>
             </select>
@@ -435,8 +459,8 @@
               <p>Votos ordinarios ÷ Lista Nominal (excluye casillas especiales de tránsito).</p>
             </div>
             <div class="guide-cell">
-              <span class="guide-term">Lista Nominal (INE)</span>
-              <p>Electores con credencial vigente en esa sección (corte junio 2024).</p>
+              <span class="guide-term">Ana vs. Alcaldía</span>
+              <p>Diferencia entre votos de Ana Ayala (Dip. Fed. 02) y Morena Alcaldía en la misma sección.</p>
             </div>
           </div>
         </details>
@@ -450,6 +474,7 @@
                 <th class="num" title="Lista Nominal INE 2024">Padrón</th>
                 <th class="num" title="Votos ordinarios / Lista Nominal">Part.</th>
                 <th class="num" title="Diferencia entre 1.º y 2.º lugar">Margen</th>
+                <th class="num" title="Diferencia Ana Ayala vs Alcaldía Morena">Ana vs Alc.</th>
                 <th class="num" title="45% competitividad + 35% abstención + 20% padrón">Prioridad</th>
                 <th class="num">Ganador</th>
                 <th class="num"></th>
@@ -471,7 +496,7 @@
             <h2>Actas por Casilla</h2>
             <p class="muted-text" id="actas-count-sub">716 actas oficiales de Ahome.</p>
           </div>
-          <a href="./data/ahome_sabana_casillas_2024_oficial.csv" download="ahome_sabana_casillas_2024_oficial.csv" class="btn-verified">
+          <a id="btn-download-sabana-actas" href="./data/ahome_sabana_casillas_2024_oficial.csv" download="ahome_sabana_casillas_2024_oficial.csv" class="btn-verified">
             <i class="ph-bold ph-file-csv"></i> Sábana Oficial (CSV)
           </a>
         </div>
@@ -484,8 +509,8 @@
           <div class="filter-item">
             <label for="actas-filter">Filtro:</label>
             <select id="actas-filter">
-              <option value="ALL">Todas (716)</option>
-              <option value="ANULADAS">11 Anuladas TESIN</option>
+              <option value="ALL" id="opt-actas-all">Todas (716)</option>
+              <option value="ANULADAS" id="opt-actas-anul">11 Anuladas TESIN</option>
               <option value="ESPECIALES">Especiales (S1/S2)</option>
             </select>
           </div>
@@ -519,11 +544,11 @@
       <div class="page-container">
         <div class="page-header-row">
           <div>
-            <span class="verified-pill"><i class="ph-bold ph-seal-check"></i> Cuadre IEES / INE: 0 Diferencia</span>
-            <h2 style="margin-top:8px">Auditoría y Fuentes Oficiales</h2>
+            <span class="verified-pill" id="audit-verified-pill"><i class="ph-bold ph-seal-check"></i> Cuadre IEES / INE: 0 Diferencia</span>
+            <h2 style="margin-top:8px" id="audit-main-title">Auditoría y Fuentes Oficiales</h2>
           </div>
           <div class="audit-callout-actions">
-            <a href="./data/ahome_sabana_casillas_2024_oficial.csv" download="ahome_sabana_casillas_2024_oficial.csv" class="btn-verified">
+            <a id="btn-download-sabana-audit" href="./data/ahome_sabana_casillas_2024_oficial.csv" download="ahome_sabana_casillas_2024_oficial.csv" class="btn-verified">
               <i class="ph-bold ph-file-csv"></i> Sábana Oficial
             </a>
             <a href="https://github.com/MrDetan/mapa-electoral-ahome" target="_blank" rel="noopener noreferrer" class="btn-secondary">
@@ -533,17 +558,17 @@
         </div>
 
         <div class="panel-box">
-          <h3>1. Conciliación Exacta (Mapa vs. IEES Sinaloa)</h3>
+          <h3 id="audit-sec1-title">1. Conciliación Exacta (Mapa vs. IEES Sinaloa)</h3>
           <div class="audit-table-wrap">
             <table class="audit-table">
               <thead>
                 <tr>
                   <th>Concepto</th>
                   <th class="num">Mapa</th>
-                  <th class="num">IEES</th>
+                  <th class="num" id="audit-th-oficial">IEES</th>
                   <th class="num">Dif.</th>
-                  <th class="num">Post-TESIN</th>
-                  <th class="num">IEES Final</th>
+                  <th class="num" id="audit-th-post-mapa">Post-TESIN</th>
+                  <th class="num" id="audit-th-post-oficial">IEES Final</th>
                   <th class="num">Dif.</th>
                 </tr>
               </thead>
@@ -553,7 +578,7 @@
         </div>
 
         <div class="panel-box">
-          <h3>2. Casillas Anuladas (TESIN / TEPJF)</h3>
+          <h3 id="audit-sec2-title">2. Casillas Anuladas (TESIN / TEPJF)</h3>
           <p class="helper-copy" id="audit-judicial-summary"></p>
           <div class="annulled-chips-wrap">
             <div id="audit-annulled-chips" class="chips-row"></div>
