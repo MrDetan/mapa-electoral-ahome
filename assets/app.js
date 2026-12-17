@@ -270,28 +270,23 @@
     let rows = [];
 
     if (state.layer === "ganador") {
-      title = "Ganador y Margen por Sección";
-      sub = "Intensidad según ventaja porcentual (1.º vs 2.º)";
+      title = "Ganador 2024";
+      sub = "Ventaja sobre 2.º lugar";
       rows = [
-        ["#6E132F", "Morena sólido (≥ 20 pts)"],
-        ["#9E2248", "Morena claro (10 – 20 pts)"],
-        ["#CF5C7E", "Morena moderado (5 – 10 pts)"],
-        ["#ECA4B8", "Morena cerrado (< 5 pts)"],
-        ["#93C5FD", "Fuerza y Corazón cerrado (< 5 pts)"],
-        ["#60A5FA", "Fuerza y Corazón moderado (5 – 10 pts)"],
-        ["#1D4ED8", "Fuerza y Corazón claro (10 – 20 pts)"],
-        ["#1E3A8A", "Fuerza y Corazón sólido (≥ 20 pts)"],
-        ["#D97706", "Empate exacto en la sección"],
+        ["#6E132F", "Morena sólido (≥ 10 pts)"],
+        ["#CF5C7E", "Morena cerrado (< 10 pts)"],
+        ["#60A5FA", "Coalición cerrado (< 10 pts)"],
+        ["#1E3A8A", "Coalición sólido (≥ 10 pts)"],
+        ["#D97706", "Empate"],
       ];
     } else if (state.layer === "competitividad") {
-      title = "Mapa de Secciones Bisagra";
-      sub = "Diferencia porcentual entre 1.º y 2.º lugar";
+      title = "Secciones Bisagra";
+      sub = "Margen 1.º vs 2.º lugar";
       rows = [
-        ["#991B1B", "Ultra competida (< 2.5%)"],
-        ["#EA580C", "Sección bisagra (2.5% – 5%)"],
+        ["#991B1B", "Muy cerrada (< 2.5%)"],
+        ["#EA580C", "Bisagra (2.5% – 5%)"],
         ["#F59E0B", "Competida (5% – 10%)"],
-        ["#FDE68A", "Ventaja media (10% – 18%)"],
-        ["#E2E8F0", "Bastión definido (≥ 18%)"],
+        ["#E2E8F0", "Definida (≥ 10%)"],
       ];
     } else if (state.layer === "prioridad") {
       title = "Índice de Prioridad Estratégica";
@@ -728,26 +723,6 @@
         </div>
       </div>`;
 
-    const opoSecTot = Math.max(1, v.oposicion);
-    const secCoal = [
-      ["PAN solo", v.pan],
-      ["PRI solo", v.pri],
-      ["PAS solo", v.pas],
-      ["PRD solo", v.prd],
-      ["Cruzados", v.coal_combos],
-      ["Total Coal.", v.oposicion],
-    ];
-    document.getElementById("sec-coalition-grid").innerHTML = secCoal
-      .map(
-        ([lbl, val]) => `
-        <div class="mini-cell">
-          <span class="mini-cell-label">${lbl}</span>
-          <span class="mini-cell-val">${fmtInt.format(val)}</span>
-          <span class="mini-cell-pct">${v.oposicion > 0 ? ((val / opoSecTot) * 100).toFixed(1) : "0.0"}%</span>
-        </div>`
-      )
-      .join("");
-
     // Tabla de actas por casilla individual ("Prueba de la Casilla Propia")
     const casList = props.casillas_detalle || [];
     const casTbody = document.getElementById("sec-casillas-tbody");
@@ -815,24 +790,24 @@
 
     document.getElementById("audit-pdf-note").textContent = sent.nota_cuadro_resumen_pdf || "";
 
-    // 3. Documentos oficiales .mx y hashes SHA-256
+    // 3. Documentos oficiales .mx y hashes SHA-256 (resumidos)
     const docsEl = document.getElementById("audit-docs-list");
     docsEl.innerHTML = (aud.documentos_oficiales || [])
       .map((d) => {
-        const kb = d.bytes ? `${(d.bytes / 1024).toFixed(1)} KB` : "Descarga directa";
+        const kb = d.bytes ? `${(d.bytes / 1024).toFixed(0)} KB` : "Descarga";
+        const shortHash = d.sha256 ? `${d.sha256.slice(0, 12)}…${d.sha256.slice(-8)}` : "";
         const hashBlock = d.sha256
-          ? `<div class="doc-hash" title="Hash criptográfico SHA-256 del archivo original"><strong>SHA-256:</strong> ${d.sha256}</div>`
+          ? `<div class="doc-hash" title="SHA-256 completo: ${d.sha256}">SHA-256: ${shortHash}</div>`
           : "";
         return `
           <article class="doc-card">
             <div>
-              <span class="doc-inst">${d.institucion} · ${d.dominio} (${kb})</span>
+              <span class="doc-inst">${d.institucion} · ${kb}</span>
               <h4 class="doc-title">${d.titulo}</h4>
-              <p class="doc-desc">${d.descripcion}</p>
             </div>
             ${hashBlock}
             <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="doc-link">
-              <i class="ph-bold ph-arrow-square-out"></i> Abrir archivo oficial en ${d.dominio}
+              <i class="ph-bold ph-arrow-square-out"></i> ${d.dominio}
             </a>
           </article>`;
       })
@@ -877,7 +852,7 @@
 
     const subEl = document.getElementById("prio-count-sub");
     if (subEl) {
-      subEl.textContent = `Mostrando ${fmtInt.format(rows.length)} de 477 secciones. Haz clic en "Ver en Mapa" para enfocar cualquier polígono.`;
+      subEl.textContent = `${fmtInt.format(rows.length)} de 477 secciones.`;
     }
 
     const tbody = document.getElementById("ranking-tbody");
@@ -895,16 +870,14 @@
             <td class="rk-sec">${props.seccion}</td>
             <td>
               <span class="rk-col" title="${props.colonia}">${props.colonia}</span>
-              <span class="rk-loc">${props.localidad} · ${props.tipo_seccion}</span>
+              <span class="rk-loc">${props.localidad} · DL 0${props.distrito_local}</span>
             </td>
-            <td class="num">0${props.distrito_local}</td>
             <td class="num">${fmtInt.format(props.lista_nominal)}</td>
             <td class="num">${m.participacion_pct.toFixed(1)}%</td>
-            <td class="num">${fmtInt.format(m.abstencion_votos)}</td>
-            <td class="num">${m.margen_pct.toFixed(2)}%</td>
+            <td class="num">${m.margen_pct.toFixed(1)}%</td>
             <td class="num"><strong>${props.indice_prioridad}</strong></td>
             <td class="num"><span class="win-pill" style="background:${pillBg};color:${pillCol}">${pillTxt}</span></td>
-            <td class="num"><button type="button" class="btn-mini-jump" data-jump-sec="${props.seccion}">Ver en Mapa</button></td>
+            <td class="num"><button type="button" class="btn-mini-jump" data-jump-sec="${props.seccion}">Mapa</button></td>
           </tr>`;
       })
       .join("");
@@ -938,7 +911,7 @@
 
     const subEl = document.getElementById("actas-count-sub");
     if (subEl) {
-      subEl.textContent = `Mostrando ${fmtInt.format(flat.length)} actas de casilla (${state.mode === "post_tesin" ? "Post-TESIN" : "Cómputo Oficial"}).`;
+      subEl.textContent = `${fmtInt.format(flat.length)} actas (${state.mode === "post_tesin" ? "Post-TESIN" : "Oficial"}).`;
     }
 
     const slice = flat.slice(0, 250);
@@ -961,10 +934,6 @@
             <td class="num">${fmtInt.format(c.morena)}</td>
             <td class="num">${fmtInt.format(c.oposicion)}</td>
             <td class="num">${fmtInt.format(c.mc)}</td>
-            <td class="num">${fmtInt.format(c.pvem)}</td>
-            <td class="num">${fmtInt.format(c.pt)}</td>
-            <td class="num">${fmtInt.format(c.pes)}</td>
-            <td class="num">${fmtInt.format(c.nulos)}</td>
             <td class="num"><strong>${fmtInt.format(c.total)}</strong></td>
             <td class="num"><button type="button" class="btn-mini-jump" data-jump-sec="${p.seccion}">Mapa</button></td>
           </tr>`;

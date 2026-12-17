@@ -64,30 +64,15 @@ body {
   display: none !important;
 }
 
-/* Texturas analógicas fijas (no afectan el scroll ni la GPU) */
+/* Textura sutil fija sin saturar lectura */
 .noise-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 95;
-  opacity: 0.03;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.5px, transparent 0.5px);
+  opacity: 0.018;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.55) 0.5px, transparent 0.5px);
   background-size: 4px 4px;
-}
-
-.scanlines-overlay {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 94;
-  opacity: 0.14;
-  background: repeating-linear-gradient(
-    0deg,
-    transparent,
-    transparent 2px,
-    rgba(0, 0, 0, 0.22) 2px,
-    rgba(0, 0, 0, 0.22) 4px
-  );
 }
 
 .app-shell {
@@ -177,12 +162,12 @@ body {
 }
 
 .page-container {
-  width: min(1320px, 100%);
+  width: min(1240px, 100%);
   margin: 0 auto;
-  padding: 22px 20px 44px;
+  padding: 26px 24px 52px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 20px;
 }
 
 .page-header-row {

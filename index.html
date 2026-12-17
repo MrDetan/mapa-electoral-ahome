@@ -3,19 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atlas Electoral Ahome 2024 — Telemetría Seccional</title>
-  <meta name="description" content="Sistema de inteligencia electoral por sección del municipio de Ahome, Sinaloa (Ayuntamiento 2024). Mapa táctico, tablero municipal, prioridades, 716 actas y auditoría IEES/INE." />
+  <title>Atlas Electoral Ahome 2024</title>
+  <meta name="description" content="Mapa electoral por sección de Ahome, Sinaloa (Ayuntamiento 2024). Resultados oficiales IEES / INE." />
 
-  <!-- Tipografía: Space Grotesk (estructura táctica) + JetBrains Mono (telemetría tabular) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- Iconografía: Phosphor Icons -->
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css" />
 
-  <!-- Leaflet 1.9.4 (100% Open Source, sin API key) -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -27,110 +24,92 @@
 </head>
 <body>
   <div class="noise-overlay" aria-hidden="true"></div>
-  <div class="scanlines-overlay" aria-hidden="true"></div>
 
   <div class="app-shell">
-    <!-- Barra superior: Marca + Navegación Principal en 5 Pestañas + Base de Cómputo -->
+    <!-- Barra superior minimalista -->
     <header class="topbar">
       <div class="brand-block">
         <div class="brand-mark" aria-hidden="true">
           <i class="ph-bold ph-polygon"></i>
         </div>
-        <div>
-          <h1 class="brand-title">Atlas Electoral Ahome <span class="badge-year">[ MUN-001 // 2024 ]</span></h1>
-          <p class="brand-subtitle">Ayuntamiento 2024 · 477 Secciones · 716 Actas IEES / INE</p>
-        </div>
+        <h1 class="brand-title">Atlas Ahome <span class="badge-year">2024</span></h1>
       </div>
 
-      <nav class="main-nav" role="tablist" aria-label="Módulos del sistema">
+      <nav class="main-nav" role="tablist" aria-label="Vistas del sistema">
         <button type="button" class="nav-tab active" data-view="mapa" role="tab" aria-selected="true">
           <i class="ph-bold ph-map-trifold"></i>
-          <span>01. Mapa Táctico</span>
+          <span>Mapa</span>
         </button>
         <button type="button" class="nav-tab" data-view="tablero" role="tab" aria-selected="false">
           <i class="ph-bold ph-chart-bar"></i>
-          <span>02. Tablero Municipal</span>
+          <span>Tablero</span>
         </button>
         <button type="button" class="nav-tab" data-view="prioridades" role="tab" aria-selected="false">
           <i class="ph-bold ph-list-numbers"></i>
-          <span>03. Prioridades</span>
+          <span>Prioridades</span>
         </button>
         <button type="button" class="nav-tab" data-view="actas" role="tab" aria-selected="false">
           <i class="ph-bold ph-file-text"></i>
-          <span>04. Actas y Casillas</span>
+          <span>Actas</span>
         </button>
         <button type="button" class="nav-tab nav-tab-verified" data-view="auditoria" role="tab" aria-selected="false">
           <i class="ph-bold ph-shield-check"></i>
-          <span>05. Auditoría IEES/INE</span>
+          <span>Auditoría</span>
         </button>
       </nav>
 
       <div class="topbar-actions">
         <div class="segmented-mode" role="group" aria-label="Base de cómputo">
           <button type="button" class="mode-btn active" data-mode="computo" title="Cómputo Municipal Oficial (196,057 votos)">
-            Cómputo (196k)
+            Oficial
           </button>
-          <button type="button" class="mode-btn" data-mode="post_tesin" title="Descuenta las 11 casillas anuladas por el TESIN (193,871 votos)">
-            Post-TESIN (-11)
+          <button type="button" class="mode-btn" data-mode="post_tesin" title="Descuenta 11 casillas anuladas por TESIN (193,871 votos)">
+            Post-TESIN
           </button>
         </div>
       </div>
     </header>
 
     <!-- ===================================================================
-         PESTAÑA 1: MAPA TÁCTICO (Limpio: solo capas, buscador y ficha rápida)
+         1. MAPA
          =================================================================== -->
     <section id="view-mapa" class="view-section active" role="tabpanel">
       <div class="controls-bar" aria-label="Capas del mapa y búsqueda">
-        <div class="layer-pills" id="layer-pills" role="tablist" aria-label="Capa de visualización">
-          <button type="button" class="layer-pill active" data-layer="ganador">
-            <i class="ph-bold ph-flag-banner"></i> Ganador
-          </button>
-          <button type="button" class="layer-pill" data-layer="competitividad">
-            <i class="ph-bold ph-scales"></i> Bisagra (&lt;5%)
-          </button>
-          <button type="button" class="layer-pill" data-layer="prioridad">
-            <i class="ph-bold ph-crosshair"></i> Prioridad
-          </button>
-          <button type="button" class="layer-pill" data-layer="abstencion">
-            <i class="ph-bold ph-users-three"></i> Abstención
-          </button>
-          <button type="button" class="layer-pill" data-layer="participacion">
-            <i class="ph-bold ph-chart-line-up"></i> Participación %
-          </button>
-          <button type="button" class="layer-pill" data-layer="fuerza">
-            <i class="ph-bold ph-chart-bar"></i> Por Partido
-          </button>
-          <button type="button" class="layer-pill" data-layer="padron">
-            <i class="ph-bold ph-identification-card"></i> Padrón
-          </button>
+        <div class="layer-pills" id="layer-pills" role="tablist" aria-label="Capa">
+          <button type="button" class="layer-pill active" data-layer="ganador">Ganador</button>
+          <button type="button" class="layer-pill" data-layer="competitividad">Bisagra</button>
+          <button type="button" class="layer-pill" data-layer="prioridad">Prioridad</button>
+          <button type="button" class="layer-pill" data-layer="abstencion">Abstención</button>
+          <button type="button" class="layer-pill" data-layer="participacion">Participación</button>
+          <button type="button" class="layer-pill" data-layer="fuerza">Por Partido</button>
+          <button type="button" class="layer-pill" data-layer="padron">Padrón</button>
         </div>
 
         <div class="map-controls-right">
           <div id="party-select-wrap" class="filter-item hidden">
             <label for="filter-party">Fuerza:</label>
             <select id="filter-party">
-              <option value="morena">Morena (G. Vargas)</option>
-              <option value="oposicion">Coalición PAN-PRI-PRD-PAS (M. Vázquez)</option>
-              <option value="pan">↳ Solo PAN</option>
-              <option value="pri">↳ Solo PRI</option>
-              <option value="pas">↳ Solo PAS</option>
-              <option value="prd">↳ Solo PRD</option>
-              <option value="mc">Movimiento Ciudadano (MC)</option>
-              <option value="pvem">Partido Verde (PVEM)</option>
-              <option value="pt">Partido del Trabajo (PT)</option>
-              <option value="pes">Encuentro Solidario (PES)</option>
+              <option value="morena">Morena</option>
+              <option value="oposicion">PAN-PRI-PRD-PAS</option>
+              <option value="pan">PAN (solo)</option>
+              <option value="pri">PRI (solo)</option>
+              <option value="pas">PAS (solo)</option>
+              <option value="prd">PRD (solo)</option>
+              <option value="mc">MC</option>
+              <option value="pvem">PVEM</option>
+              <option value="pt">PT</option>
+              <option value="pes">PES</option>
             </select>
           </div>
 
           <div class="search-wrap">
-            <label for="section-search" class="sr-only">Buscar sección, colonia o localidad</label>
+            <label for="section-search" class="sr-only">Buscar sección o colonia</label>
             <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
             <input
               id="section-search"
               type="search"
               autocomplete="off"
-              placeholder="Ir a sección, colonia o sindicatura..."
+              placeholder="Buscar sección o colonia..."
             />
             <div id="search-results" class="search-dropdown hidden" role="listbox"></div>
           </div>
@@ -144,24 +123,20 @@
 
       <main class="workspace">
         <div class="map-container">
-          <div id="map" role="application" aria-label="Mapa electoral por sección de Ahome"></div>
+          <div id="map" role="application" aria-label="Mapa electoral de Ahome"></div>
 
           <div class="map-floating-tools">
             <div class="quick-zoom-group">
-              <button type="button" id="btn-zoom-mochis" class="map-chip">
-                <i class="ph ph-buildings"></i> Los Mochis
-              </button>
-              <button type="button" id="btn-zoom-ahome" class="map-chip">
-                <i class="ph ph-compass"></i> Todo Ahome
-              </button>
+              <button type="button" id="btn-zoom-mochis" class="map-chip">Los Mochis</button>
+              <button type="button" id="btn-zoom-ahome" class="map-chip">Todo Ahome</button>
             </div>
 
             <div class="basemap-control">
-              <button type="button" class="basemap-btn active" data-basemap="dark" title="Mapa base oscuro táctico">Oscuro</button>
-              <button type="button" class="basemap-btn" data-basemap="osm" title="OpenStreetMap 100% libre y gratuito">OSM</button>
-              <button type="button" class="basemap-btn" data-basemap="satellite" title="Imagen satelital">Satélite</button>
-              <button type="button" class="basemap-btn" data-basemap="none" title="Solo polígonos vectoriales propios (cero servidores externos)">Vector</button>
-              <div class="opacity-wrap" title="Opacidad del color de las secciones">
+              <button type="button" class="basemap-btn active" data-basemap="dark">Oscuro</button>
+              <button type="button" class="basemap-btn" data-basemap="osm">OSM</button>
+              <button type="button" class="basemap-btn" data-basemap="satellite">Satélite</button>
+              <button type="button" class="basemap-btn" data-basemap="none">Vector</button>
+              <div class="opacity-wrap" title="Opacidad">
                 <label for="poly-opacity"><i class="ph ph-drop-half-bottom"></i></label>
                 <input id="poly-opacity" type="range" min="20" max="92" value="74" />
               </div>
@@ -177,44 +152,35 @@
           <div id="map-loader" class="map-loader">
             <div class="loader-card">
               <div class="loader-bar"></div>
-              <p class="loader-title">Cargando cartografía electoral de Ahome...</p>
-              <p class="loader-sub">477 secciones · Lista Nominal INE · Cómputo IEES 2024</p>
+              <p class="loader-title">Cargando mapa de Ahome...</p>
             </div>
           </div>
         </div>
 
-        <!-- Panel lateral simplificado: solo Ficha de Sección -->
+        <!-- Ficha lateral limpia -->
         <aside class="intel-panel" id="intel-panel">
           <div class="mobile-sheet-bar mobile-only">
             <span class="sheet-grabber" aria-hidden="true"></span>
             <button type="button" id="btn-close-panel" class="btn-ghost btn-close-sheet">
-              <i class="ph-bold ph-x"></i> Cerrar ficha
+              <i class="ph-bold ph-x"></i> Cerrar
             </button>
           </div>
 
           <div class="panel-scroll">
             <div id="sec-empty-state" class="empty-state">
               <i class="ph ph-crosshair empty-icon"></i>
-              <h3>Selecciona una sección en el mapa</h3>
-              <p>Haz clic sobre cualquier polígono de Ahome o usa el buscador para inspeccionar votos, margen, abstención y actas por casilla.</p>
-              <div class="quick-links-box">
-                <button type="button" class="btn-secondary" data-jump-view="tablero">
-                  <i class="ph ph-chart-bar"></i> Ver Tablero Municipal
-                </button>
-                <button type="button" class="btn-secondary" data-jump-view="prioridades">
-                  <i class="ph ph-list-numbers"></i> Abrir Ranking de Prioridades
-                </button>
-              </div>
+              <h3>Selecciona una sección</h3>
+              <p>Toca cualquier polígono del mapa o usa el buscador para ver sus votos y actas.</p>
             </div>
 
             <div id="sec-detail-content" class="hidden">
               <div class="sec-header-card">
                 <div class="sec-title-row">
                   <div>
-                    <span class="sec-tag" id="sec-dl-tipo">Distrito — · —</span>
+                    <span class="sec-tag" id="sec-dl-tipo">DL — · —</span>
                     <h2 class="sec-number">Sección <span class="mono" id="sec-id">—</span></h2>
                   </div>
-                  <button type="button" id="btn-focus-sec" class="btn-icon" title="Centrar sección en el mapa">
+                  <button type="button" id="btn-focus-sec" class="btn-icon" title="Centrar en el mapa">
                     <i class="ph ph-crosshair-simple"></i>
                   </button>
                 </div>
@@ -226,42 +192,34 @@
 
               <div class="kpi-grid">
                 <div class="kpi-card">
-                  <span class="kpi-label">Ganador 2024</span>
+                  <span class="kpi-label">Ganador</span>
                   <strong class="kpi-value" id="sec-kpi-winner">—</strong>
-                  <span class="kpi-foot mono" id="sec-kpi-margin">Margen: —</span>
+                  <span class="kpi-foot mono" id="sec-kpi-margin">—</span>
                 </div>
                 <div class="kpi-card">
-                  <span class="kpi-label">Prioridad Campaña</span>
+                  <span class="kpi-label">Prioridad</span>
                   <strong class="kpi-value mono" id="sec-kpi-prio">— / 100</strong>
                   <span class="kpi-foot" id="sec-kpi-clasif">—</span>
                 </div>
                 <div class="kpi-card">
                   <span class="kpi-label">Participación</span>
                   <strong class="kpi-value mono" id="sec-kpi-part">—%</strong>
-                  <span class="kpi-foot mono" id="sec-kpi-votos">— / — LN</span>
+                  <span class="kpi-foot mono" id="sec-kpi-votos">—</span>
                 </div>
                 <div class="kpi-card">
-                  <span class="kpi-label">Bolsa Abstención</span>
+                  <span class="kpi-label">Abstención</span>
                   <strong class="kpi-value mono" id="sec-kpi-abst">—</strong>
-                  <span class="kpi-foot mono" id="sec-kpi-peso">—% padrón</span>
+                  <span class="kpi-foot mono" id="sec-kpi-peso">—</span>
                 </div>
               </div>
 
               <div class="section-block">
-                <h3>Votación en la Sección</h3>
+                <h3>Resultados</h3>
                 <div id="sec-bars" class="bars-stack"></div>
               </div>
 
               <div class="section-block">
-                <h3>Aporte Coalición (Sección)</h3>
-                <div id="sec-coalition-grid" class="mini-grid"></div>
-              </div>
-
-              <div class="section-block">
-                <div class="block-title-row">
-                  <h3>Actas por Casilla</h3>
-                  <span class="small-note">Prueba de acta física</span>
-                </div>
+                <h3>Actas por Casilla</h3>
                 <div class="casillas-table-wrap">
                   <table class="casillas-table">
                     <thead>
@@ -285,30 +243,29 @@
     </section>
 
     <!-- ===================================================================
-         PESTAÑA 2: TABLERO MUNICIPAL (KPIs, Gráficas y Comparativa Distrital)
+         2. TABLERO
          =================================================================== -->
     <section id="view-tablero" class="view-section page-scroll hidden" role="tabpanel">
       <div class="page-container">
         <div class="page-header-row">
           <div>
-            <span class="sec-tag">[ TABLERO EJECUTIVO // AHOME 2024 ]</span>
-            <h2 id="summary-scope-title">Total Municipal · Ahome</h2>
-            <p id="summary-scope-sub" class="muted-text">477 secciones electorales · Cómputo Municipal Oficial</p>
+            <h2 id="summary-scope-title">Resumen Municipal · Ahome</h2>
+            <p id="summary-scope-sub" class="muted-text">477 secciones · Cómputo Oficial</p>
           </div>
           <div class="page-filters">
             <div class="filter-item">
               <label for="tab-filter-dl">Distrito:</label>
               <select id="tab-filter-dl">
-                <option value="ALL">Todos (03, 04, 05)</option>
-                <option value="3">Distrito 03</option>
-                <option value="4">Distrito 04</option>
-                <option value="5">Distrito 05</option>
+                <option value="ALL">Todos</option>
+                <option value="3">DL 03</option>
+                <option value="4">DL 04</option>
+                <option value="5">DL 05</option>
               </select>
             </div>
             <div class="filter-item">
               <label for="tab-filter-tipo">Entorno:</label>
               <select id="tab-filter-tipo">
-                <option value="ALL">Todo Ahome</option>
+                <option value="ALL">Todos</option>
                 <option value="Urbana">Urbana</option>
                 <option value="Mixta">Mixta</option>
                 <option value="Rural">Rural</option>
@@ -321,29 +278,29 @@
           <div class="kpi-card">
             <span class="kpi-label">Votación Total</span>
             <strong class="kpi-value mono" id="kpi-votos">—</strong>
-            <span class="kpi-foot" id="kpi-casillas">— casillas</span>
+            <span class="kpi-foot" id="kpi-casillas">—</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Lista Nominal</span>
             <strong class="kpi-value mono" id="kpi-ln">—</strong>
-            <span class="kpi-foot" id="kpi-secciones">— secciones</span>
+            <span class="kpi-foot" id="kpi-secciones">—</span>
           </div>
           <div class="kpi-card">
             <span class="kpi-label">Participación</span>
             <strong class="kpi-value mono" id="kpi-part">—</strong>
-            <span class="kpi-foot" id="kpi-abst">— sin votar</span>
+            <span class="kpi-foot" id="kpi-abst">—</span>
           </div>
           <div class="kpi-card">
-            <span class="kpi-label">Diferencia 1.º vs 2.º</span>
+            <span class="kpi-label">Diferencia 1º vs 2º</span>
             <strong class="kpi-value mono" id="kpi-margen">—</strong>
-            <span class="kpi-foot" id="kpi-bisagras">— secc. bisagra</span>
+            <span class="kpi-foot" id="kpi-bisagras">—</span>
           </div>
         </div>
 
         <div class="dashboard-2col">
           <div class="panel-box">
             <div class="block-title-row">
-              <h3>Resultados por Candidatura</h3>
+              <h3>Candidaturas</h3>
               <span class="mono small-note" id="summary-winner-pill"></span>
             </div>
             <div id="candidates-bars" class="bars-stack"></div>
@@ -351,15 +308,14 @@
 
           <div class="panel-box">
             <div class="block-title-row">
-              <h3>Aporte Interno · Coalición Opositora</h3>
-              <span class="small-note">PAN + PRI + PAS + PRD</span>
+              <h3>Coalición Opositora</h3>
+              <span class="small-note">PAN · PRI · PAS · PRD</span>
             </div>
-            <p class="helper-copy">Votos marcados por emblema individual en boleta vs. combinaciones cruzadas de coalición:</p>
             <div id="coalition-breakdown" class="mini-grid"></div>
 
             <div class="section-block">
               <div class="block-title-row">
-                <h3>Secciones Ganadas por Fuerza</h3>
+                <h3>Secciones Ganadas</h3>
               </div>
               <div id="sections-won-strip" class="won-strip"></div>
             </div>
@@ -368,18 +324,17 @@
 
         <div class="panel-box">
           <div class="block-title-row">
-            <h3>Desglose Territorial por Distrito Local y Entorno</h3>
-            <span class="small-note">Comparativa de votación, participación y secciones bisagra</span>
+            <h3>Por Distrito y Entorno</h3>
           </div>
           <div class="data-table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Segmento Territorial</th>
-                  <th class="num">Secciones</th>
-                  <th class="num">Lista Nominal</th>
-                  <th class="num">Votos Totales</th>
-                  <th class="num">Participación</th>
+                  <th>Segmento</th>
+                  <th class="num">Secc.</th>
+                  <th class="num">Padrón</th>
+                  <th class="num">Votos</th>
+                  <th class="num">Part.</th>
                   <th class="num">Morena</th>
                   <th class="num">Coalición</th>
                   <th class="num">Margen</th>
@@ -393,34 +348,33 @@
     </section>
 
     <!-- ===================================================================
-         PESTAÑA 3: PRIORIDADES Y RANKING (477 secciones + filtros + CSV)
+         3. PRIORIDADES
          =================================================================== -->
     <section id="view-prioridades" class="view-section page-scroll hidden" role="tabpanel">
       <div class="page-container">
         <div class="page-header-row">
           <div>
-            <span class="sec-tag">[ PLANIFICACIÓN TERRITORIAL // 477 SECCIONES ]</span>
-            <h2>Prioridades y Ranking de Secciones</h2>
-            <p class="muted-text" id="prio-count-sub">Mostrando todas las secciones. Haz clic en "Ver en Mapa" para enfocar cualquier polígono.</p>
+            <h2>Prioridades Territoriales</h2>
+            <p class="muted-text" id="prio-count-sub">477 secciones ordenadas por índice estratégico.</p>
           </div>
           <button type="button" id="btn-export-csv" class="btn-secondary">
             <i class="ph ph-download-simple"></i>
-            <span>Exportar Tabla Filtrada (CSV)</span>
+            <span>Exportar CSV</span>
           </button>
         </div>
 
         <div class="toolbar-box">
           <div class="filter-item">
-            <label for="prio-search">Filtrar:</label>
-            <input id="prio-search" type="search" placeholder="Sección, colonia o localidad..." />
+            <label for="prio-search">Buscar:</label>
+            <input id="prio-search" type="search" placeholder="Sección o colonia..." />
           </div>
           <div class="filter-item">
             <label for="filter-dl">Distrito:</label>
             <select id="filter-dl">
-              <option value="ALL">Todos (03, 04, 05)</option>
-              <option value="3">Distrito 03</option>
-              <option value="4">Distrito 04</option>
-              <option value="5">Distrito 05</option>
+              <option value="ALL">Todos</option>
+              <option value="3">DL 03</option>
+              <option value="4">DL 04</option>
+              <option value="5">DL 05</option>
             </select>
           </div>
           <div class="filter-item">
@@ -436,51 +390,51 @@
             <label for="filter-focus">Enfoque:</label>
             <select id="filter-focus">
               <option value="ALL">Todas</option>
-              <option value="BISAGRA">Solo Bisagra (&lt;5%)</option>
-              <option value="COMPETIDA">Competidas (&lt;10%)</option>
-              <option value="ALTA_ABST">Alta abstención (&gt;48%)</option>
-              <option value="ANULADAS">Con casilla anulada TESIN</option>
+              <option value="BISAGRA">Bisagra (&lt;5%)</option>
+              <option value="COMPETIDA">Margen &lt;10%</option>
+              <option value="ALTA_ABST">Abstención &gt;48%</option>
+              <option value="ANULADAS">Anuladas TESIN</option>
             </select>
           </div>
           <div class="filter-item">
-            <label for="ranking-sort">Ordenar:</label>
+            <label for="ranking-sort">Orden:</label>
             <select id="ranking-sort">
-              <option value="prioridad">Mayor Prioridad Estratégica</option>
-              <option value="bisagra">Menor Margen (Más Cerradas)</option>
-              <option value="abstencion">Mayor Bolsa de Abstención</option>
-              <option value="ln">Mayor Lista Nominal</option>
-              <option value="morena_votos">Más Votos Morena</option>
-              <option value="oposicion_votos">Más Votos Oposición</option>
+              <option value="prioridad">Prioridad</option>
+              <option value="bisagra">Menor Margen</option>
+              <option value="abstencion">Mayor Abstención</option>
+              <option value="ln">Mayor Padrón</option>
+              <option value="morena_votos">Votos Morena</option>
+              <option value="oposicion_votos">Votos Coalición</option>
             </select>
           </div>
         </div>
 
-        <details class="metrics-guide" open>
+        <details class="metrics-guide">
           <summary class="metrics-guide-summary">
-            <span><i class="ph-bold ph-info"></i> ¿Qué significa cada estadística y cómo se calcula la Prioridad?</span>
-            <span class="guide-toggle-hint">Ocultar / Mostrar</span>
+            <span><i class="ph-bold ph-info"></i> Cómo se calcula la Prioridad y cada estadística</span>
+            <span class="guide-toggle-hint">Ver fórmula</span>
           </summary>
           <div class="metrics-guide-grid">
             <div class="guide-cell">
-              <span class="guide-term">Índice de Prioridad (0 – 100)</span>
-              <p>Puntaje compuesto para decidir dónde concentrar brigadas y recursos. Pondera tres factores:</p>
+              <span class="guide-term">Prioridad (0 – 100)</span>
+              <p>Índice compuesto para focalizar recursos:</p>
               <div class="guide-weights">
-                <span><strong>45% Competitividad:</strong> Mayor puntaje cuanto más cerrado fue el margen (0% a &lt;25%).</span>
-                <span><strong>35% Abstencionismo:</strong> Premia secciones con mayor bolsa bruta de electores que no votaron.</span>
-                <span><strong>20% Tamaño de Padrón:</strong> Da mayor peso a secciones con más Lista Nominal.</span>
+                <span><strong>45% Competitividad:</strong> Margen cerrado (0% a &lt;25%).</span>
+                <span><strong>35% Abstención:</strong> Electores que no votaron.</span>
+                <span><strong>20% Padrón:</strong> Tamaño de Lista Nominal.</span>
               </div>
             </div>
             <div class="guide-cell">
               <span class="guide-term">Margen (%)</span>
-              <p>Diferencia porcentual entre el 1.º y el 2.º lugar de la sección (<code>|% 1.º - % 2.º|</code>). Clasifica a la sección como <strong>Bisagra</strong> (&lt;5%), <strong>Competida</strong> (5–12%) o <strong>Bastión</strong> (≥12%).</p>
+              <p><code>|% 1.º - % 2.º|</code>. Bisagra (&lt;5%), Competida (5–12%), Bastión (≥12%).</p>
             </div>
             <div class="guide-cell">
-              <span class="guide-term">Participación % y Abstención</span>
-              <p><strong>Participación %:</strong> Votos en casillas ordinarias divididos entre la Lista Nominal (excluye casillas especiales de tránsito). <strong>Abstención:</strong> Ciudadanos en padrón que no votaron en 2024.</p>
+              <span class="guide-term">Participación y Abstención</span>
+              <p>Votos ordinarios ÷ Lista Nominal (excluye casillas especiales de tránsito).</p>
             </div>
             <div class="guide-cell">
-              <span class="guide-term">Lista Nominal (LN) y DL</span>
-              <p><strong>Lista Nominal:</strong> Total de ciudadanos con credencial vigente registrados en esa sección (Catálogo INE 2024). <strong>DL:</strong> Distrito Local (03, 04 o 05).</p>
+              <span class="guide-term">Lista Nominal (INE)</span>
+              <p>Electores con credencial vigente en esa sección (corte junio 2024).</p>
             </div>
           </div>
         </details>
@@ -491,14 +445,12 @@
               <tr>
                 <th>Secc.</th>
                 <th>Colonia / Localidad</th>
-                <th class="num" title="Distrito Local (03, 04 o 05)">DL</th>
-                <th class="num" title="Ciudadanos con credencial vigente en la sección (INE 2024)">Lista Nom.</th>
-                <th class="num" title="Votos ordinarios / Lista Nominal">Part. %</th>
-                <th class="num" title="Electores en Lista Nominal que no votaron en 2024">Abstención</th>
-                <th class="num" title="Diferencia porcentual entre 1.º y 2.º lugar">Margen</th>
-                <th class="num" title="Índice 0–100: 45% competitividad + 35% abstención + 20% padrón">Prioridad</th>
-                <th class="num" title="Fuerza con más votos en 2024">Ganador</th>
-                <th class="num">Acción</th>
+                <th class="num" title="Lista Nominal INE 2024">Padrón</th>
+                <th class="num" title="Votos ordinarios / Lista Nominal">Part.</th>
+                <th class="num" title="Diferencia entre 1.º y 2.º lugar">Margen</th>
+                <th class="num" title="45% competitividad + 35% abstención + 20% padrón">Prioridad</th>
+                <th class="num">Ganador</th>
+                <th class="num"></th>
               </tr>
             </thead>
             <tbody id="ranking-tbody"></tbody>
@@ -508,32 +460,31 @@
     </section>
 
     <!-- ===================================================================
-         PESTAÑA 4: ACTAS Y CASILLAS (716 actas individuales)
+         4. ACTAS
          =================================================================== -->
     <section id="view-actas" class="view-section page-scroll hidden" role="tabpanel">
       <div class="page-container">
         <div class="page-header-row">
           <div>
-            <span class="sec-tag">[ PRUEBA DE CASILLA PROPIA // 716 ACTAS ]</span>
-            <h2>Explorador de Actas por Casilla Individual</h2>
-            <p class="muted-text" id="actas-count-sub">Coteja cualquier casilla (B, C1, C2, E1, S1) contra tu copia física del acta electoral.</p>
+            <h2>Actas por Casilla</h2>
+            <p class="muted-text" id="actas-count-sub">716 actas oficiales de Ahome.</p>
           </div>
           <a href="./data/ahome_sabana_casillas_2024_oficial.csv" download="ahome_sabana_casillas_2024_oficial.csv" class="btn-verified">
-            <i class="ph-bold ph-file-csv"></i> Descargar Sábana Oficial (716 Casillas)
+            <i class="ph-bold ph-file-csv"></i> Sábana Oficial (CSV)
           </a>
         </div>
 
         <div class="toolbar-box">
           <div class="filter-item">
-            <label for="actas-search">Buscar acta:</label>
-            <input id="actas-search" type="search" placeholder="Ej. 112, 2-B, Topolobampo, Infonavit..." />
+            <label for="actas-search">Buscar:</label>
+            <input id="actas-search" type="search" placeholder="Sección, casilla o colonia..." />
           </div>
           <div class="filter-item">
-            <label for="actas-filter">Estatus:</label>
+            <label for="actas-filter">Filtro:</label>
             <select id="actas-filter">
-              <option value="ALL">Todas las casillas (716)</option>
-              <option value="ANULADAS">Solo 11 Anuladas (TESIN / TEPJF)</option>
-              <option value="ESPECIALES">Solo Casillas Especiales (S1/S2)</option>
+              <option value="ALL">Todas (716)</option>
+              <option value="ANULADAS">11 Anuladas TESIN</option>
+              <option value="ESPECIALES">Especiales (S1/S2)</option>
             </select>
           </div>
         </div>
@@ -547,14 +498,10 @@
                 <th>Colonia / Localidad</th>
                 <th class="num">LN</th>
                 <th class="num">MORENA</th>
-                <th class="num">COALICIÓN</th>
+                <th class="num">COAL.</th>
                 <th class="num">MC</th>
-                <th class="num">PVEM</th>
-                <th class="num">PT</th>
-                <th class="num">PES</th>
-                <th class="num">Nulos</th>
                 <th class="num">Total</th>
-                <th class="num">Mapa</th>
+                <th class="num"></th>
               </tr>
             </thead>
             <tbody id="actas-tbody"></tbody>
@@ -564,39 +511,37 @@
     </section>
 
     <!-- ===================================================================
-         PESTAÑA 5: AUDITORÍA IEES/INE (Conciliación, Sentencias y SHA-256)
+         5. AUDITORÍA
          =================================================================== -->
     <section id="view-auditoria" class="view-section page-scroll hidden" role="tabpanel">
       <div class="page-container">
         <div class="page-header-row">
           <div>
-            <span class="verified-pill"><i class="ph-bold ph-seal-check"></i> Cuadre Oficial Verificado · 0 Votos de Diferencia</span>
-            <h2 style="margin-top:8px">Auditoría y Legitimidad de Datos Electorales (Ahome 2024)</h2>
-            <p class="muted-text">Trazabilidad completa desde los servidores gubernamentales del IEES Sinaloa (<code>ieesinaloa.mx</code>) y del INE (<code>computos2024.ine.mx</code>).</p>
+            <span class="verified-pill"><i class="ph-bold ph-seal-check"></i> Cuadre IEES / INE: 0 Diferencia</span>
+            <h2 style="margin-top:8px">Auditoría y Fuentes Oficiales</h2>
           </div>
           <div class="audit-callout-actions">
             <a href="./data/ahome_sabana_casillas_2024_oficial.csv" download="ahome_sabana_casillas_2024_oficial.csv" class="btn-verified">
-              <i class="ph-bold ph-file-csv"></i> Sábana Oficial (CSV)
+              <i class="ph-bold ph-file-csv"></i> Sábana Oficial
             </a>
             <a href="https://github.com/MrDetan/mapa-electoral-ahome" target="_blank" rel="noopener noreferrer" class="btn-secondary">
-              <i class="ph ph-code"></i> Código ETL Abierto
+              <i class="ph ph-code"></i> Código ETL
             </a>
           </div>
         </div>
 
         <div class="panel-box">
-          <h3>1. Conciliación Matemática Exacta (Suma del Mapa vs. Cómputo Oficial IEES)</h3>
-          <p class="helper-copy">Comparación voto por voto entre la suma de las 477 secciones + Mesa de Voto Anticipado en este sistema contra la base oficial publicada por el IEES Sinaloa:</p>
+          <h3>1. Conciliación Exacta (Mapa vs. IEES Sinaloa)</h3>
           <div class="audit-table-wrap">
             <table class="audit-table">
               <thead>
                 <tr>
-                  <th>Candidatura / Concepto</th>
-                  <th class="num">Mapa (Cómputo)</th>
-                  <th class="num">IEES Oficial</th>
+                  <th>Concepto</th>
+                  <th class="num">Mapa</th>
+                  <th class="num">IEES</th>
                   <th class="num">Dif.</th>
-                  <th class="num">Mapa (Post-TESIN)</th>
-                  <th class="num">IEES Post-TESIN</th>
+                  <th class="num">Post-TESIN</th>
+                  <th class="num">IEES Final</th>
                   <th class="num">Dif.</th>
                 </tr>
               </thead>
@@ -606,18 +551,16 @@
         </div>
 
         <div class="panel-box">
-          <h3>2. Trazabilidad Jurisdiccional (11 Casillas Anuladas por Tribunales)</h3>
+          <h3>2. Casillas Anuladas (TESIN / TEPJF)</h3>
           <p class="helper-copy" id="audit-judicial-summary"></p>
           <div class="annulled-chips-wrap">
-            <span class="small-note">Haz clic en cualquier casilla anulada para inspeccionarla en el mapa:</span>
             <div id="audit-annulled-chips" class="chips-row"></div>
           </div>
           <p class="judicial-footnote" id="audit-pdf-note"></p>
         </div>
 
         <div class="panel-box">
-          <h3>3. Fuentes Gubernamentales Directas (<code>.mx</code>) y Huella Criptográfica <code>SHA-256</code></h3>
-          <p class="helper-copy">Cada archivo se descarga automáticamente sin edición manual. El hash <code>SHA-256</code> garantiza que el archivo procesado es idéntico byte por byte al publicado por la autoridad:</p>
+          <h3>3. Documentos Oficiales (.mx) y SHA-256</h3>
           <div id="audit-docs-list" class="audit-docs-grid"></div>
         </div>
       </div>
@@ -630,17 +573,16 @@
       <div class="mobile-notice-icon" aria-hidden="true">
         <i class="ph-bold ph-desktop"></i>
       </div>
-      <h2 id="mobile-pc-title">Se ve mejor en PC o Laptop</h2>
+      <h2 id="mobile-pc-title">Mejor en PC o Laptop</h2>
       <p>
-        Puedes explorar el mapa, buscar secciones y revisar actas desde tu teléfono sin problema, pero para ver el mapa completo y los análisis territoriales al mismo tiempo te recomendamos abrirlo en computadora.
+        Puedes consultar el mapa y actas en teléfono, pero para trabajar con la pantalla completa te recomendamos abrirlo en computadora.
       </p>
       <button type="button" id="btn-dismiss-mobile-notice" class="btn-primary-full">
-        Entendido, continuar en teléfono
+        Continuar en teléfono
       </button>
     </div>
   </div>
 
-  <!-- Leaflet JS (100% Open Source, sin API Key) -->
   <script
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
