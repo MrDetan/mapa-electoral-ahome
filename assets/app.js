@@ -1211,6 +1211,17 @@
   }
 
   function bindUIEvents() {
+    // Clic en el icono/marca vuelve a la página principal (Mapa)
+    document.getElementById("btn-home").addEventListener("click", () => {
+      const wasOnMap = state.activeView === "mapa";
+      switchView("mapa");
+      document.getElementById("intel-panel").classList.remove("open");
+      document.getElementById("btn-mobile-panel").setAttribute("aria-expanded", "false");
+      if (wasOnMap && state.map) {
+        state.map.setView([25.81, -108.99], 12);
+      }
+    });
+
     // Navegación principal entre las 5 pestañas
     document.querySelectorAll(".nav-tab").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.dataset.view));
