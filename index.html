@@ -65,7 +65,8 @@
 
         <button type="button" id="btn-open-audit" class="btn-verified" title="Ver conciliación matemática, sentencias TESIN/TEPJF, enlaces oficiales .mx y hashes SHA-256">
           <i class="ph-bold ph-shield-check"></i>
-          <span>Verificar Datos (IEES/INE)</span>
+          <span class="label-desktop">Verificar Datos (IEES/INE)</span>
+          <span class="label-mobile">Verificar</span>
         </button>
 
         <button type="button" id="btn-export-csv" class="btn-secondary" title="Descargar tabla filtrada en CSV para Excel">
@@ -190,6 +191,10 @@
         </div>
 
         <!-- Leyenda dinámica -->
+        <button type="button" id="btn-toggle-legend" class="legend-mobile-toggle mobile-only" aria-expanded="false">
+          <i class="ph-bold ph-palette"></i>
+          <span>Leyenda</span>
+        </button>
         <aside class="map-legend" id="map-legend" aria-live="polite"></aside>
 
         <!-- Skeleton / estado de carga -->
@@ -204,6 +209,12 @@
 
       <!-- Panel lateral de análisis -->
       <aside class="intel-panel" id="intel-panel">
+        <div class="mobile-sheet-bar mobile-only">
+          <span class="sheet-grabber" aria-hidden="true"></span>
+          <button type="button" id="btn-close-panel" class="btn-ghost btn-close-sheet">
+            <i class="ph-bold ph-x"></i> Cerrar panel
+          </button>
+        </div>
         <nav class="panel-tabs" role="tablist">
           <button type="button" class="panel-tab active" data-tab="resumen" role="tab" aria-selected="true">
             <i class="ph ph-chart-pie-slice"></i> Resumen
@@ -469,6 +480,22 @@
           <div id="audit-docs-list" class="audit-docs-grid"></div>
         </section>
       </div>
+    </div>
+  </div>
+
+  <!-- Pop-up informativo solo en teléfonos -->
+  <div id="mobile-pc-notice" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="mobile-pc-title">
+    <div class="mobile-notice-card">
+      <div class="mobile-notice-icon" aria-hidden="true">
+        <i class="ph-bold ph-desktop"></i>
+      </div>
+      <h2 id="mobile-pc-title">Se ve mejor en PC o Laptop</h2>
+      <p>
+        Puedes explorar el mapa, buscar secciones y revisar actas desde tu teléfono sin problema, pero para ver el mapa completo y los análisis territoriales al mismo tiempo te recomendamos abrirlo en computadora.
+      </p>
+      <button type="button" id="btn-dismiss-mobile-notice" class="btn-primary-full">
+        Entendido, continuar en teléfono
+      </button>
     </div>
   </div>
 

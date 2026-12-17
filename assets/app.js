@@ -867,6 +867,11 @@
     renderSectionDetail(secId);
     renderRankingTable();
     switchTab("seccion");
+    if (window.innerWidth <= 1024) {
+      const panelEl = document.getElementById("intel-panel");
+      panelEl.classList.add("open");
+      document.getElementById("btn-mobile-panel").setAttribute("aria-expanded", "true");
+    }
   }
 
   function refreshAll() {
@@ -1242,12 +1247,56 @@
       }
     });
 
-    // Panel móvil
+    // Panel móvil y tablet
     const mobileBtn = document.getElementById("btn-mobile-panel");
+    const closePanelBtn = document.getElementById("btn-close-panel");
     const panelEl = document.getElementById("intel-panel");
+    const setPanelOpen = (open) => {
+      panelEl.classList.toggle("open", open);
+      mobileBtn.setAttribute("aria-expanded", String(open));
+    };
     mobileBtn.addEventListener("click", () => {
-      const isOpen = panelEl.classList.toggle("open");
-      mobileBtn.setAttribute("aria-expanded", String(isOpen));
+      setPanelOpen(!panelEl.classList.contains("open"));
+    });
+    if (closePanelBtn) {
+      closePanelBtn.addEventListener("click", () => setPanelOpen(false));
+    }
+
+    // Leyenda colapsable en teléfonos
+    const legendBtn = document.getElementById("btn-toggle-legend");
+    const legendEl = document.getElementById("map-legend");
+    if (legendBtn && legendEl) {
+      legendBtn.addEventListener("click", () => {
+        const shown = legendEl.classList.toggle("mobile-visible");
+        legendBtn.setAttribute("aria-expanded", String(shown));
+      });
+    }
+
+    // Pop-up informativo solo en teléfonos (<= 767px)
+    const mobileNotice = document.getElementById("mobile-pc-notice");
+    const dismissMobileNoticeBtn = document.getElementById("btn-dismiss-mobile-notice");
+    if (mobileNotice && dismissMobileNoticeBtn) {
+      const dismissNotice = () => {
+        mobileNotice.classList.add("hidden");
+        try {
+          sessionStorage.setItem("ahome_mobile_pc_notice_dismissed", "1");
+        } catch (_) {}
+      };
+      let alreadyDismissed = false;
+      try {
+        alreadyDismissed = sessionStorage.getItem("ahome_mobile_pc_notice_dismissed") === "1";
+      } catch (_) {}
+      if (window.innerWidth <= 767 && !alreadyDismissed) {
+        mobileNotice.classList.remove("hidden");
+      }
+      dismissMobileNoticeBtn.addEventListener("click", dismissNotice);
+      mobileNotice.addEventListener("click", (e) => {
+        if (e.target === mobileNotice) dismissNotice();
+      });
+    }
+
+    window.addEventListener("resize", () => {
+      if (state.map) state.map.invalidateSize();
     });
   }
 
