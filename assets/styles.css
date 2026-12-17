@@ -846,6 +846,10 @@ body {
   z-index: 1;
 }
 
+#map.map-dark-tiles .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.96) saturate(0.35);
+}
+
 /* Controles Leaflet adaptados a Telemetría Táctica */
 .leaflet-bar a,
 .leaflet-bar a:hover {

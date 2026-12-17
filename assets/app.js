@@ -1218,14 +1218,13 @@
     map.getPane("labels").style.zIndex = 450;
     map.getPane("labels").style.pointerEvents = "none";
 
-    state.basemaps.dark = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CARTO',
-      subdomains: "abcd",
+    state.basemaps.dark = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (Sin API)',
       maxZoom: 19,
     });
 
     state.basemaps.osm = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (Libre, sin API)',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (Sin API)',
       maxZoom: 19,
     });
 
@@ -1237,14 +1236,8 @@
       }
     );
 
-    state.labelsOverlay = L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png", {
-      subdomains: "abcd",
-      maxZoom: 19,
-      pane: "labels",
-    });
-
     state.basemaps.dark.addTo(map);
-    state.labelsOverlay.addTo(map);
+    document.getElementById("map").classList.add("map-dark-tiles");
     state.map = map;
   }
 
@@ -1326,14 +1319,10 @@
         btn.classList.add("active");
         const target = btn.dataset.basemap;
         Object.values(state.basemaps).forEach((layer) => state.map.removeLayer(layer));
-        if (state.map.hasLayer(state.labelsOverlay)) {
-          state.map.removeLayer(state.labelsOverlay);
-        }
+        const mapEl = document.getElementById("map");
+        mapEl.classList.toggle("map-dark-tiles", target === "dark");
         if (target !== "none" && state.basemaps[target]) {
           state.basemaps[target].addTo(state.map);
-        }
-        if (target === "dark" || target === "satellite") {
-          state.labelsOverlay.addTo(state.map);
         }
       });
     });
