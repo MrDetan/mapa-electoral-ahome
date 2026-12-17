@@ -329,6 +329,30 @@ body {
   color: var(--accent-text);
 }
 
+.controls-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+.party-pills-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding-top: 7px;
+  border-top: 1px solid var(--border-light);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.party-pills-row::-webkit-scrollbar {
+  display: none;
+}
+
 .map-controls-right {
   display: flex;
   align-items: center;
@@ -2043,7 +2067,31 @@ body {
     grid-template-columns: 1fr;
   }
 
-  .map-controls-right {
+  .controls-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  width: 100%;
+}
+
+.party-pills-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding-top: 7px;
+  border-top: 1px solid var(--border-light);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.party-pills-row::-webkit-scrollbar {
+  display: none;
+}
+
+.map-controls-right {
     width: 100%;
     justify-content: space-between;
   }

@@ -1242,19 +1242,25 @@
     });
 
     // Selector de capas (Mapas de calor)
-    document.querySelectorAll(".layer-pill").forEach((pill) => {
+    document.querySelectorAll("#layer-pills .layer-pill").forEach((pill) => {
       pill.addEventListener("click", () => {
-        document.querySelectorAll(".layer-pill").forEach((p) => p.classList.remove("active"));
+        document.querySelectorAll("#layer-pills .layer-pill").forEach((p) => p.classList.remove("active"));
         pill.classList.add("active");
         state.layer = pill.dataset.layer;
         document.getElementById("party-select-wrap").classList.toggle("hidden", state.layer !== "fuerza");
+        if (state.map) setTimeout(() => state.map.invalidateSize(), 40);
         refreshAll();
       });
     });
 
-    document.getElementById("filter-party").addEventListener("change", (e) => {
-      state.party = e.target.value;
-      refreshAll();
+    // Selector de partido (fila de botones inferior)
+    document.querySelectorAll(".party-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".party-pill").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.party = btn.dataset.party;
+        refreshAll();
+      });
     });
 
     // Filtros sincronizados entre Tablero Municipal y Prioridades

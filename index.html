@@ -78,49 +78,48 @@
          =================================================================== -->
     <section id="view-mapa" class="view-section active" role="tabpanel">
       <div class="controls-bar" aria-label="Capas del mapa y búsqueda">
-        <div class="layer-pills" id="layer-pills" role="tablist" aria-label="Capa">
-          <button type="button" class="layer-pill active" data-layer="ganador">Ganador</button>
-          <button type="button" class="layer-pill" data-layer="competitividad">Bisagra</button>
-          <button type="button" class="layer-pill" data-layer="prioridad">Prioridad</button>
-          <button type="button" class="layer-pill" data-layer="abstencion">Abstención</button>
-          <button type="button" class="layer-pill" data-layer="participacion">Participación</button>
-          <button type="button" class="layer-pill" data-layer="fuerza">Por Partido</button>
-          <button type="button" class="layer-pill" data-layer="padron">Padrón</button>
+        <div class="controls-top-row">
+          <div class="layer-pills" id="layer-pills" role="tablist" aria-label="Capa">
+            <button type="button" class="layer-pill active" data-layer="ganador">Ganador</button>
+            <button type="button" class="layer-pill" data-layer="competitividad">Bisagra</button>
+            <button type="button" class="layer-pill" data-layer="prioridad">Prioridad</button>
+            <button type="button" class="layer-pill" data-layer="abstencion">Abstención</button>
+            <button type="button" class="layer-pill" data-layer="participacion">Participación</button>
+            <button type="button" class="layer-pill" data-layer="fuerza">Por Partido</button>
+            <button type="button" class="layer-pill" data-layer="padron">Padrón</button>
+          </div>
+
+          <div class="map-controls-right">
+            <div class="search-wrap">
+              <label for="section-search" class="sr-only">Buscar sección o colonia</label>
+              <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
+              <input
+                id="section-search"
+                type="search"
+                autocomplete="off"
+                placeholder="Buscar sección o colonia..."
+              />
+              <div id="search-results" class="search-dropdown hidden" role="listbox"></div>
+            </div>
+
+            <button type="button" id="btn-mobile-panel" class="btn-secondary mobile-only" aria-expanded="false">
+              <i class="ph ph-sidebar-simple"></i>
+              <span>Ficha</span>
+            </button>
+          </div>
         </div>
 
-        <div class="map-controls-right">
-          <div id="party-select-wrap" class="filter-item hidden">
-            <label for="filter-party">Fuerza:</label>
-            <select id="filter-party">
-              <option value="morena">Morena</option>
-              <option value="oposicion">PAN-PRI-PRD-PAS</option>
-              <option value="pan">PAN (solo)</option>
-              <option value="pri">PRI (solo)</option>
-              <option value="pas">PAS (solo)</option>
-              <option value="prd">PRD (solo)</option>
-              <option value="mc">MC</option>
-              <option value="pvem">PVEM</option>
-              <option value="pt">PT</option>
-              <option value="pes">PES</option>
-            </select>
-          </div>
-
-          <div class="search-wrap">
-            <label for="section-search" class="sr-only">Buscar sección o colonia</label>
-            <i class="ph ph-magnifying-glass search-icon" aria-hidden="true"></i>
-            <input
-              id="section-search"
-              type="search"
-              autocomplete="off"
-              placeholder="Buscar sección o colonia..."
-            />
-            <div id="search-results" class="search-dropdown hidden" role="listbox"></div>
-          </div>
-
-          <button type="button" id="btn-mobile-panel" class="btn-secondary mobile-only" aria-expanded="false">
-            <i class="ph ph-sidebar-simple"></i>
-            <span>Ficha</span>
-          </button>
+        <div id="party-select-wrap" class="party-pills-row hidden" role="tablist" aria-label="Seleccionar partido">
+          <button type="button" class="layer-pill party-pill active" data-party="morena">Morena</button>
+          <button type="button" class="layer-pill party-pill" data-party="oposicion">PAN-PRI-PRD-PAS</button>
+          <button type="button" class="layer-pill party-pill" data-party="pan">PAN (solo)</button>
+          <button type="button" class="layer-pill party-pill" data-party="pri">PRI (solo)</button>
+          <button type="button" class="layer-pill party-pill" data-party="pas">PAS (solo)</button>
+          <button type="button" class="layer-pill party-pill" data-party="prd">PRD (solo)</button>
+          <button type="button" class="layer-pill party-pill" data-party="mc">MC</button>
+          <button type="button" class="layer-pill party-pill" data-party="pvem">PVEM</button>
+          <button type="button" class="layer-pill party-pill" data-party="pt">PT</button>
+          <button type="button" class="layer-pill party-pill" data-party="pes">PES</button>
         </div>
       </div>
 
