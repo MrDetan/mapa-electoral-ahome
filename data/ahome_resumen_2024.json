@@ -23,6 +23,19 @@
     "casillas": 1
   },
   "casillas_anuladas_tesin": 11,
+  "casillas_anuladas_codigos": [
+    "2-B",
+    "6-B",
+    "13-B",
+    "17-B",
+    "135-B",
+    "203-B",
+    "307-B",
+    "413-B",
+    "434-C1",
+    "3871-B",
+    "3874-C3"
+  ],
   "votos_casillas_especiales": 605,
   "lista_nominal_total": 352918,
   "participacion_municipal_pct": 55.38,
@@ -174,9 +187,178 @@
       "secciones": 4
     }
   ],
+  "auditoria": {
+    "generado_utc": "2026-12-17 06:45:18 UTC",
+    "estado_verificacion": "CUADRE EXACTO 100.00% (0 VOTOS DE DIFERENCIA)",
+    "actas_totales_ahome": 716,
+    "secciones_territoriales": 477,
+    "mesa_voto_anticipado": "MESA 1 (VA - 16 votos)",
+    "sentencia_tribunales": {
+      "expedientes_tesin": [
+        "TESIN-INC-16/2024",
+        "TESIN-JDP-42/2024",
+        "TESIN-INC-17/2024"
+      ],
+      "expediente_tepjf": "SG-JRC-466/2024 y Acumulados (Sala Regional Guadalajara, 18 de octubre de 2024)",
+      "casillas_anuladas_11": [
+        "2-B",
+        "6-B",
+        "13-B",
+        "17-B",
+        "135-B",
+        "203-B",
+        "307-B",
+        "413-B",
+        "434-C1",
+        "3871-B",
+        "3874-C3"
+      ],
+      "nota_cuadro_resumen_pdf": "En la base oficial por casilla del IEES (SIN_AYUNTAMIENTO_2024.csv) la suma exacta sin las 11 casillas anuladas es 193,871 votos (Morena 82,115; Coalición 78,354; MC 10,837; Nulos 9,543). En el cuadro PDF estatal resumido del IEES, los votos cruzados de coalición se distribuyen entre PAN, PRI, PRD y PAS (sumando los mismos 78,354) y MC refleja un ajuste jurisdiccional de 9 votos (10,828) y 2 nulos (9,545) para un total de 193,864."
+    },
+    "sabana_cruda_descargable": {
+      "archivo": "./data/ahome_sabana_casillas_2024_oficial.csv",
+      "bytes": 82604,
+      "sha256": "56a9b2856ae5742f356bf05f32c941101d2eb4545a2e88374c13bc6c4b0e6aff"
+    },
+    "repositorio_codigo_abierto": "https://github.com/MrDetan/mapa-electoral-ahome",
+    "conciliacion_oficial": [
+      {
+        "concepto": "Morena (Gerardo Vargas Landeros)",
+        "computo_mapa": 83213,
+        "computo_iees": 83213,
+        "post_tesin_mapa": 82115,
+        "post_tesin_iees": 82115,
+        "dif_computo": 0,
+        "dif_post_tesin": 0
+      },
+      {
+        "concepto": "Fuerza y Corazón por Sinaloa (PAN+PRI+PRD+PAS)",
+        "computo_mapa": 79034,
+        "computo_iees": 79034,
+        "post_tesin_mapa": 78354,
+        "post_tesin_iees": 78354,
+        "dif_computo": 0,
+        "dif_post_tesin": 0
+      },
+      {
+        "concepto": "Movimiento Ciudadano (Héctor Álvarez Ortiz)",
+        "computo_mapa": 10959,
+        "computo_iees": 10959,
+        "post_tesin_mapa": 10837,
+        "post_tesin_iees": 10837,
+        "dif_computo": 0,
+        "dif_post_tesin": 0
+      },
+      {
+        "concepto": "Partido Verde - PVEM (Rosa M. Velázquez)",
+        "computo_mapa": 6517,
+        "computo_iees": 6517,
+        "post_tesin_mapa": 6424,
+        "post_tesin_iees": 6424,
+        "dif_computo": 0,
+        "dif_post_tesin": 0
+      },
+      {
+        "concepto": "Partido del Trabajo - PT (Dolores M. Paino)",
+        "computo_mapa": 5257,
+        "computo_iees": 5257,
+        "post_tesin_mapa": 5200,
+        "post_tesin_iees": 5200,
+        "dif_computo": 0,
+        "dif_post_tesin": 0
+      },
+      {
+        "concepto": "Encuentro Solidario - PES (Maribel Flores)",
+        "computo_mapa": 1303,
+        "computo_iees": 1303,
+        "post_tesin_mapa": 1297,
+        "post_tesin_iees": 1297,
+        "dif_computo": 0,
+        "dif_post_tesin": 0
+      },
+      {
+        "concepto": "Candidaturas No Registradas",
+        "computo_mapa": 102,
+        "computo_iees": 102,
+        "post_tesin_mapa": 101,
+        "post_tesin_iees": 101,
+        "dif_computo": 0,
+        "dif_post_tesin": 0
+      },
+      {
+        "concepto": "Votos Nulos",
+        "computo_mapa": 9672,
+        "computo_iees": 9672,
+        "post_tesin_mapa": 9543,
+        "post_tesin_iees": 9543,
+        "dif_computo": 0,
+        "dif_post_tesin": 0
+      },
+      {
+        "concepto": "TOTAL MUNICIPAL AHOME (716 actas)",
+        "computo_mapa": 196057,
+        "computo_iees": 196057,
+        "post_tesin_mapa": 193871,
+        "post_tesin_iees": 193871,
+        "es_total": true,
+        "dif_computo": 0,
+        "dif_post_tesin": 0
+      }
+    ],
+    "documentos_oficiales": [
+      {
+        "titulo": "Base de Datos Oficial por Casilla PEL 2023-2024 (ZIP/CSV)",
+        "institucion": "IEES Sinaloa",
+        "dominio": "www.ieesinaloa.mx",
+        "url": "https://www.ieesinaloa.mx/wp-content/uploads/Transparencia/SecretariaEjecutiva/RESULTADOS2024/Tablas-de-Resultados-PEL-2023-2024-Sinaloa.zip",
+        "archivo_local": "Tablas-de-Resultados-PEL-2023-2024-Sinaloa.zip",
+        "descripcion": "Fuente primaria de los votos de las 716 actas de casilla del Ayuntamiento de Ahome.",
+        "bytes": 209297,
+        "sha256": "4cc7c3c96ec174d48337527f84bf8666c9a683c42fd7382a16d8fe904362af17"
+      },
+      {
+        "titulo": "Resultados Finales Oficiales Ayuntamientos Post-TEPJF (PDF)",
+        "institucion": "IEES Sinaloa",
+        "dominio": "www.ieesinaloa.mx",
+        "url": "https://www.ieesinaloa.mx/wp-content/uploads/Transparencia/SecretariaEjecutiva/RESULTADOS2024/RESULTADOS_ELECTORALES_PROCESO_ELECTORAL_LOCAL_2023-2024_SINALOA-finales_desc_casillas_anuladas.pdf",
+        "archivo_local": "RESULTADOS_FINALES_IEES_2024_POST_TEPJF.pdf",
+        "descripcion": "Cuadro oficial definitivo de Ayuntamientos con nota de las 11 casillas anuladas (SG-JRC-466/2024).",
+        "bytes": 77979,
+        "sha256": "1cb7b22d569ba9510b9af09754d66514cc7e6a8cf9d505f378acde519eab2f75"
+      },
+      {
+        "titulo": "Catálogo Oficial de Casillas y Lista Nominal PEF 2024 (ZIP/CSV)",
+        "institucion": "INE",
+        "dominio": "computos2024.ine.mx",
+        "url": "https://computos2024.ine.mx/20240602_CATALOGO_CASILLAS_PEF24.zip",
+        "archivo_local": "20240602_CATALOGO_CASILLAS_PEF24.zip",
+        "descripcion": "Lista Nominal definitiva aprobada para cada casilla y sección el 2 de junio de 2024.",
+        "bytes": 1537404,
+        "sha256": "91f11199c72ac5bf87652d3ad1dc3ba9afeaca47a263006a3f6156b41d45f69b"
+      },
+      {
+        "titulo": "Encarte Oficial de Ubicación de Casillas Sinaloa 2024 (PDF)",
+        "institucion": "IEES Sinaloa / INE",
+        "dominio": "www.ieesinaloa.mx",
+        "url": "https://www.ieesinaloa.mx/wp-content/uploads/2024/04/UBICACION-E-INTEGRACION-DE-MESAS-DIRECTIVAS-DE-CASILLAS-ENCARTE.pdf",
+        "archivo_local": "encarte_sinaloa_2024.pdf",
+        "descripcion": "Domicilio, colonia, localidad, código postal y escuela/parque de cada sección de Ahome.",
+        "bytes": 3026534,
+        "sha256": "778f91dc6242a027f9c4cf632c3ce15996517040a728b3c799cc19af87a1f728"
+      },
+      {
+        "titulo": "Planos Cartográficos Municipales Oficiales 2024 — 1. Ahome (ZIP/PDF)",
+        "institucion": "IEES Sinaloa",
+        "dominio": "www.ieesinaloa.mx",
+        "url": "https://www.ieesinaloa.mx/wp-content/uploads/Transparencia/Organizacion/GeoMpal/2024/1-Ahome.zip",
+        "archivo_local": "",
+        "descripcion": "Cartas geográficas oficiales del municipio de Ahome publicadas por el IEES Sinaloa."
+      }
+    ]
+  },
   "fuentes": [
-    "Instituto Electoral del Estado de Sinaloa (IEES) - Cómputos Municipales PEL 2023-2024 y sentencias TESIN",
-    "Instituto Nacional Electoral (INE) - Catálogo de Casillas y Lista Nominal Definitiva PEF 2024",
-    "INE / IEES Sinaloa - Encarte Oficial de Ubicación de Casillas 2024 y Marco Geográfico Electoral"
+    "Instituto Electoral del Estado de Sinaloa (IEES) - Base de Datos Oficial PEL 2023-2024 (www.ieesinaloa.mx)",
+    "Tribunal Electoral del Estado de Sinaloa (TESIN) y Sala Regional Guadalajara TEPJF (SG-JRC-466/2024)",
+    "Instituto Nacional Electoral (INE) - Catálogo de Casillas y Lista Nominal PEF 2024 (computos2024.ine.mx)"
   ]
 }

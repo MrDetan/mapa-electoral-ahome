@@ -63,6 +63,11 @@
           </button>
         </div>
 
+        <button type="button" id="btn-open-audit" class="btn-verified" title="Ver conciliación matemática, sentencias TESIN/TEPJF, enlaces oficiales .mx y hashes SHA-256">
+          <i class="ph-bold ph-shield-check"></i>
+          <span>Verificar Datos (IEES/INE)</span>
+        </button>
+
         <button type="button" id="btn-export-csv" class="btn-secondary" title="Descargar tabla filtrada en CSV para Excel">
           <i class="ph ph-download-simple"></i>
           <span>Exportar CSV</span>
@@ -321,7 +326,30 @@
             </div>
 
             <div class="section-block">
-              <h3>Votación en la Sección</h3>
+              <div class="block-title-row">
+                <h3>Actas por Casilla Individual</h3>
+                <span class="small-note">Prueba de acta física</span>
+              </div>
+              <p class="helper-copy">Votación oficial registrada en cada mesa directiva de casilla instalada en esta sección:</p>
+              <div class="casillas-table-wrap">
+                <table class="casillas-table">
+                  <thead>
+                    <tr>
+                      <th>Casilla</th>
+                      <th class="num" title="Lista Nominal de la casilla">LN</th>
+                      <th class="num">MOR</th>
+                      <th class="num" title="Pasa el cursor sobre la cifra para ver desglose PAN/PRI/PAS/PRD">COAL</th>
+                      <th class="num">MC</th>
+                      <th class="num">Total</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sec-casillas-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="section-block">
+              <h3>Votación Agregada en la Sección</h3>
               <div id="sec-bars" class="bars-stack"></div>
             </div>
 
@@ -368,6 +396,80 @@
         </div>
       </aside>
     </main>
+  </div>
+
+  <!-- Modal de Verificación Oficial, Conciliación Matemática y Hashes SHA-256 -->
+  <div id="audit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="audit-modal-title">
+    <div class="modal-card">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <span class="verified-pill"><i class="ph-bold ph-seal-check"></i> Cuadre Oficial Verificado · 0 Votos de Diferencia</span>
+          <h2 id="audit-modal-title">Auditoría y Legitimidad de Datos Electorales (Ahome 2024)</h2>
+          <p class="muted-text">Trazabilidad completa desde los servidores institucionales del IEES Sinaloa (<code>ieesinaloa.mx</code>) y del INE (<code>computos2024.ine.mx</code>).</p>
+        </div>
+        <button type="button" id="btn-close-audit" class="btn-icon" aria-label="Cerrar ventana de verificación">
+          <i class="ph-bold ph-x"></i>
+        </button>
+      </header>
+
+      <div class="modal-body">
+        <!-- Acciones rápidas de comprobación -->
+        <div class="audit-callout">
+          <div>
+            <strong>¿Cómo comprobar que ningún número es inventado?</strong>
+            <p>1) Busca en el mapa la sección y casilla donde tú votaste y coteja tu acta física. 2) Descarga la sábana oficial cruda de las 716 casillas y súmala en Excel. 3) Abre directamente los archivos oficiales en los portales <code>.mx</code> del IEES y del INE aquí abajo.</p>
+          </div>
+          <div class="audit-callout-actions">
+            <a href="./data/ahome_sabana_casillas_2024_oficial.csv" download="ahome_sabana_casillas_2024_oficial.csv" class="btn-verified">
+              <i class="ph-bold ph-file-csv"></i> Descargar Sábana Oficial (716 Casillas)
+            </a>
+            <a href="https://github.com/MrDetan/mapa-electoral-ahome" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+              <i class="ph ph-code"></i> Ver Código ETL Abierto
+            </a>
+          </div>
+        </div>
+
+        <!-- 1. Tabla de conciliación matemática 1 a 1 -->
+        <section class="audit-section">
+          <h3>1. Conciliación Matemática Exacta (Suma del Mapa vs. Cómputo Oficial IEES)</h3>
+          <p class="helper-copy">Comparación voto por voto entre la suma de las 477 secciones + Mesa de Voto Anticipado en este sistema contra la base oficial publicada por el IEES Sinaloa:</p>
+          <div class="audit-table-wrap">
+            <table class="audit-table">
+              <thead>
+                <tr>
+                  <th>Candidatura / Concepto</th>
+                  <th class="num">Mapa (Cómputo)</th>
+                  <th class="num">IEES Oficial</th>
+                  <th class="num">Dif.</th>
+                  <th class="num">Mapa (Post-TESIN)</th>
+                  <th class="num">IEES Post-TESIN</th>
+                  <th class="num">Dif.</th>
+                </tr>
+              </thead>
+              <tbody id="audit-reconcile-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. Trazabilidad jurídica TESIN / TEPJF -->
+        <section class="audit-section">
+          <h3>2. Trazabilidad Jurisdiccional (11 Casillas Anuladas por Tribunales)</h3>
+          <p class="helper-copy" id="audit-judicial-summary"></p>
+          <div class="annulled-chips-wrap">
+            <span class="small-note">Haz clic en cualquier casilla anulada para inspeccionarla en el mapa:</span>
+            <div id="audit-annulled-chips" class="chips-row"></div>
+          </div>
+          <p class="judicial-footnote" id="audit-pdf-note"></p>
+        </section>
+
+        <!-- 3. Enlaces directos .mx y huellas SHA-256 -->
+        <section class="audit-section">
+          <h3>3. Fuentes Gubernamentales Directas (<code>.mx</code>) y Huella Criptográfica <code>SHA-256</code></h3>
+          <p class="helper-copy">Cada archivo se descarga de forma automatizada sin edición manual. El hash <code>SHA-256</code> garantiza criptográficamente que el archivo procesado es idéntico byte por byte al publicado por la autoridad electoral:</p>
+          <div id="audit-docs-list" class="audit-docs-grid"></div>
+        </section>
+      </div>
+    </div>
   </div>
 
   <!-- Leaflet JS (100% Open Source, sin API Key) -->

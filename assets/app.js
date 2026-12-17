@@ -596,11 +596,12 @@
       refEl.classList.add("hidden");
     }
 
-    // Alertas especiales de la sección
+    // Alertas especiales de la sección (con expediente judicial exacto)
     const alerts = [];
     if (props.casillas_anuladas > 0) {
+      const cods = (props.casillas_anuladas_codigos || []).join(", ");
       alerts.push(
-        `<div class="sec-alert warn"><strong>Sentencia TESIN:</strong> ${props.casillas_anuladas} casilla(s) anulada(s) en esta sección (TESIN-INC-16/2024).</div>`
+        `<div class="sec-alert warn"><strong>Sentencia TESIN / TEPJF:</strong> Casilla(s) <code>${cods || props.casillas_anuladas}</code> anulada(s) en expedientes <code>TESIN-INC-16/2024</code>, <code>TESIN-JDP-42/2024</code> y <code>TESIN-INC-17/2024</code>, confirmada por Sala Regional Guadalajara (<code>SG-JRC-466/2024</code>).</div>`
       );
     }
     if (props.tiene_especial) {
@@ -687,6 +688,96 @@
           <span class="mini-cell-pct">${v.oposicion > 0 ? ((val / opoSecTot) * 100).toFixed(1) : "0.0"}%</span>
         </div>`
       )
+      .join("");
+
+    // Tabla de actas por casilla individual ("Prueba de la Casilla Propia")
+    const casList = props.casillas_detalle || [];
+    const casTbody = document.getElementById("sec-casillas-tbody");
+    casTbody.innerHTML = casList
+      .map((c) => {
+        const rowCls = [
+          c.anulada ? "cas-anulada" : "",
+          c.anulada && state.mode === "post_tesin" ? "excluded-mode" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        const badges = [
+          c.anulada ? `<span class="cas-badge anul" title="Anulada por TESIN (SG-JRC-466/2024)">ANULADA</span>` : "",
+          c.especial ? `<span class="cas-badge esp" title="Casilla Especial (electores en tránsito)">ESP</span>` : "",
+        ].join("");
+        const coalTitle = `PAN: ${c.pan} | PRI: ${c.pri} | PAS: ${c.pas} | PRD: ${c.prd} | Cruzados: ${c.coal_combos}`;
+        return `
+          <tr class="${rowCls}">
+            <td><strong>${c.casilla}</strong>${badges}</td>
+            <td class="num">${c.especial ? "—" : fmtInt.format(c.ln)}</td>
+            <td class="num">${fmtInt.format(c.morena)}</td>
+            <td class="num" title="${coalTitle}" style="text-decoration:underline dotted;cursor:help">${fmtInt.format(c.oposicion)}</td>
+            <td class="num">${fmtInt.format(c.mc)}</td>
+            <td class="num"><strong>${fmtInt.format(c.total)}</strong></td>
+          </tr>`;
+      })
+      .join("");
+  }
+
+  function renderAuditModal() {
+    if (!state.resumen || !state.resumen.auditoria) return;
+    const aud = state.resumen.auditoria;
+
+    // 1. Tabla de conciliación matemática 1 a 1
+    const recTbody = document.getElementById("audit-reconcile-tbody");
+    recTbody.innerHTML = (aud.conciliacion_oficial || [])
+      .map(
+        (r) => `
+        <tr class="${r.es_total ? "audit-total-row" : ""}">
+          <td>${r.concepto}</td>
+          <td class="num">${fmtInt.format(r.computo_mapa)}</td>
+          <td class="num">${fmtInt.format(r.computo_iees)}</td>
+          <td class="num zero-diff">${r.dif_computo === 0 ? "0 ✓" : fmtInt.format(r.dif_computo)}</td>
+          <td class="num">${fmtInt.format(r.post_tesin_mapa)}</td>
+          <td class="num">${fmtInt.format(r.post_tesin_iees)}</td>
+          <td class="num zero-diff">${r.dif_post_tesin === 0 ? "0 ✓" : fmtInt.format(r.dif_post_tesin)}</td>
+        </tr>`
+      )
+      .join("");
+
+    // 2. Trazabilidad jurisdiccional TESIN / TEPJF
+    const sent = aud.sentencia_tribunales || {};
+    document.getElementById("audit-judicial-summary").innerHTML =
+      `El Tribunal Electoral del Estado de Sinaloa (expedientes <code>${(sent.expedientes_tesin || []).join(
+        "</code>, <code>"
+      )}</code> Acumulados), confirmado en definitiva por la <strong>${sent.expediente_tepjf || ""}</strong>, declaró la nulidad de votación en exactamente <strong>11 casillas</strong> del municipio de Ahome:`;
+
+    const chipsEl = document.getElementById("audit-annulled-chips");
+    chipsEl.innerHTML = (sent.casillas_anuladas_11 || [])
+      .map((code) => {
+        const secNum = code.split("-")[0];
+        return `<button type="button" class="casilla-chip" data-jump-sec="${secNum}" title="Ir a Sección ${secNum} en el mapa">${code}</button>`;
+      })
+      .join("");
+
+    document.getElementById("audit-pdf-note").textContent = sent.nota_cuadro_resumen_pdf || "";
+
+    // 3. Documentos oficiales .mx y hashes SHA-256
+    const docsEl = document.getElementById("audit-docs-list");
+    docsEl.innerHTML = (aud.documentos_oficiales || [])
+      .map((d) => {
+        const kb = d.bytes ? `${(d.bytes / 1024).toFixed(1)} KB` : "Descarga directa";
+        const hashBlock = d.sha256
+          ? `<div class="doc-hash" title="Hash criptográfico SHA-256 del archivo original"><strong>SHA-256:</strong> ${d.sha256}</div>`
+          : "";
+        return `
+          <article class="doc-card">
+            <div>
+              <span class="doc-inst">${d.institucion} · ${d.dominio} (${kb})</span>
+              <h4 class="doc-title">${d.titulo}</h4>
+              <p class="doc-desc">${d.descripcion}</p>
+            </div>
+            ${hashBlock}
+            <a href="${d.url}" target="_blank" rel="noopener noreferrer" class="doc-link">
+              <i class="ph-bold ph-arrow-square-out"></i> Abrir archivo oficial en ${d.dominio}
+            </a>
+          </article>`;
+      })
       .join("");
   }
 
@@ -1124,6 +1215,32 @@
 
     // Exportar CSV
     document.getElementById("btn-export-csv").addEventListener("click", exportFilteredCSV);
+
+    // Modal de auditoría y verificación oficial
+    const auditModal = document.getElementById("audit-modal");
+    document.getElementById("btn-open-audit").addEventListener("click", () => {
+      renderAuditModal();
+      auditModal.classList.remove("hidden");
+    });
+    document.getElementById("btn-close-audit").addEventListener("click", () => {
+      auditModal.classList.add("hidden");
+    });
+    auditModal.addEventListener("click", (e) => {
+      if (e.target === auditModal) {
+        auditModal.classList.add("hidden");
+      }
+      const chip = e.target.closest("[data-jump-sec]");
+      if (chip) {
+        auditModal.classList.add("hidden");
+        selectSection(Number(chip.dataset.jumpSec), true);
+        document.getElementById("intel-panel").classList.add("open");
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !auditModal.classList.contains("hidden")) {
+        auditModal.classList.add("hidden");
+      }
+    });
 
     // Panel móvil
     const mobileBtn = document.getElementById("btn-mobile-panel");

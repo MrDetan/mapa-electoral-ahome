@@ -1,10 +1,11 @@
 """
 01_fetch_data.py
-Descarga automatizada de insumos oficiales para el Mapa Electoral de Ahome 2024:
-1. Resultados por casilla y cómputo municipal Ayuntamiento 2024 (IEES Sinaloa / post-TESIN).
-2. Catálogo oficial de casillas y Lista Nominal PEF 2024 (INE Cómputos 2024).
-3. Cartografía seccional de Sinaloa (INE Marco Geográfico Electoral) y catálogo urbano/rural.
-4. Encarte oficial 2024 de ubicación de casillas en Sinaloa (IEES / INE) para colonias y localidades.
+Descarga automatizada de insumos primarios oficiales (.mx) para el Mapa Electoral de Ahome 2024:
+1. Base de datos oficial por casilla PEL 2023-2024 (IEES Sinaloa - ieesinaloa.mx).
+2. Acta resumen oficial definitiva post-TEPJF con descuento de casillas anuladas (IEES Sinaloa - ieesinaloa.mx).
+3. Catálogo oficial de casillas y Lista Nominal Definitiva PEF 2024 (INE - computos2024.ine.mx).
+4. Encarte oficial 2024 de ubicación de casillas en Sinaloa (IEES / INE - ieesinaloa.mx).
+5. Marco Geográfico Electoral Seccional de Sinaloa (INE).
 """
 
 from __future__ import annotations
@@ -22,65 +23,92 @@ RAW_DIR = ROOT_DIR / "data" / "raw"
 
 SOURCES = [
     {
-        "name": "Resultados Ayuntamiento 2024 por casilla (IEES Sinaloa / post-tribunal)",
-        "url": "https://raw.githubusercontent.com/emagar/elecRetrns/master/datosBrutos/sin2024aycasilla-post-trife.csv",
-        "dest": "sin2024aycasilla-post-trife.csv",
-        "verify_ssl": True,
+        "id": "iees_tablas_casilla_2024",
+        "institution": "IEES Sinaloa (Servidor Oficial .mx)",
+        "name": "Tablas Oficiales de Resultados por Casilla PEL 2023-2024 (ZIP/CSV)",
+        "url": "https://www.ieesinaloa.mx/wp-content/uploads/Transparencia/SecretariaEjecutiva/RESULTADOS2024/Tablas-de-Resultados-PEL-2023-2024-Sinaloa.zip",
+        "dest": "Tablas-de-Resultados-PEL-2023-2024-Sinaloa.zip",
+        "verify_ssl": False,
+        "official_domain": True,
     },
     {
-        "name": "Cómputo Municipal Oficial 2024 Sinaloa (control de validación)",
-        "url": "https://raw.githubusercontent.com/emagar/elecRetrns/master/datosBrutos/sin2024aymu-post-trife.csv",
-        "dest": "sin2024aymu-post-trife.csv",
-        "verify_ssl": True,
+        "id": "iees_resumen_final_pdf_2024",
+        "institution": "IEES Sinaloa (Servidor Oficial .mx)",
+        "name": "Resultados Finales Oficiales Ayuntamientos 2023-2024 Post-TEPJF (PDF)",
+        "url": "https://www.ieesinaloa.mx/wp-content/uploads/Transparencia/SecretariaEjecutiva/RESULTADOS2024/RESULTADOS_ELECTORALES_PROCESO_ELECTORAL_LOCAL_2023-2024_SINALOA-finales_desc_casillas_anuladas.pdf",
+        "dest": "RESULTADOS_FINALES_IEES_2024_POST_TEPJF.pdf",
+        "verify_ssl": False,
+        "official_domain": True,
     },
     {
-        "name": "Catálogo Oficial de Casillas y Lista Nominal 2024 (INE)",
+        "id": "ine_catalogo_casillas_ln_2024",
+        "institution": "INE Cómputos Distritales 2024 (Servidor Oficial .mx)",
+        "name": "Catálogo Oficial de Casillas y Lista Nominal PEF 2024 (ZIP/CSV)",
         "url": "https://computos2024.ine.mx/20240602_CATALOGO_CASILLAS_PEF24.zip",
         "dest": "20240602_CATALOGO_CASILLAS_PEF24.zip",
         "verify_ssl": False,
+        "official_domain": True,
     },
     {
-        "name": "Catálogo Seccional Urbano/Rural Sinaloa (INE)",
-        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/equivSecc/reseccionamiento2025/catalogos2025/Catalogo-sin.csv",
-        "dest": "Catalogo-sin.csv",
-        "verify_ssl": True,
-    },
-    {
-        "name": "Shapefile Secciones Sinaloa (.shp)",
-        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/mapasComparados/sec/shp/sec2021/sin/SECCION.shp",
-        "dest": "SECCION.shp",
-        "verify_ssl": True,
-    },
-    {
-        "name": "Shapefile Secciones Sinaloa (.shx)",
-        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/mapasComparados/sec/shp/sec2021/sin/SECCION.shx",
-        "dest": "SECCION.shx",
-        "verify_ssl": True,
-    },
-    {
-        "name": "Shapefile Secciones Sinaloa (.dbf)",
-        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/mapasComparados/sec/shp/sec2021/sin/SECCION.dbf",
-        "dest": "SECCION.dbf",
-        "verify_ssl": True,
-    },
-    {
-        "name": "Shapefile Secciones Sinaloa (.prj)",
-        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/mapasComparados/sec/shp/sec2021/sin/SECCION.prj",
-        "dest": "SECCION.prj",
-        "verify_ssl": True,
-    },
-    {
-        "name": "Encarte Oficial Ubicación de Casillas Sinaloa 2024 (IEES)",
+        "id": "iees_encarte_ubicacion_2024",
+        "institution": "IEES Sinaloa / INE (Servidor Oficial .mx)",
+        "name": "Encarte Oficial de Ubicación de Mesas Directivas de Casilla 2024 (PDF)",
         "url": "https://www.ieesinaloa.mx/wp-content/uploads/2024/04/UBICACION-E-INTEGRACION-DE-MESAS-DIRECTIVAS-DE-CASILLAS-ENCARTE.pdf",
         "dest": "encarte_sinaloa_2024.pdf",
         "verify_ssl": False,
+        "official_domain": True,
+    },
+    {
+        "id": "ine_catalogo_urbano_rural",
+        "institution": "INE Marco Geográfico Electoral (Espejo Académico)",
+        "name": "Catálogo Seccional Urbano/Mixto/Rural Sinaloa",
+        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/equivSecc/reseccionamiento2025/catalogos2025/Catalogo-sin.csv",
+        "dest": "Catalogo-sin.csv",
+        "verify_ssl": True,
+        "official_domain": False,
+    },
+    {
+        "id": "ine_shp_seccion",
+        "institution": "INE Marco Geográfico Electoral",
+        "name": "Shapefile Secciones Electorales Sinaloa (.shp)",
+        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/mapasComparados/sec/shp/sec2021/sin/SECCION.shp",
+        "dest": "SECCION.shp",
+        "verify_ssl": True,
+        "official_domain": False,
+    },
+    {
+        "id": "ine_shx_seccion",
+        "institution": "INE Marco Geográfico Electoral",
+        "name": "Shapefile Secciones Electorales Sinaloa (.shx)",
+        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/mapasComparados/sec/shp/sec2021/sin/SECCION.shx",
+        "dest": "SECCION.shx",
+        "verify_ssl": True,
+        "official_domain": False,
+    },
+    {
+        "id": "ine_dbf_seccion",
+        "institution": "INE Marco Geográfico Electoral",
+        "name": "Shapefile Secciones Electorales Sinaloa (.dbf)",
+        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/mapasComparados/sec/shp/sec2021/sin/SECCION.dbf",
+        "dest": "SECCION.dbf",
+        "verify_ssl": True,
+        "official_domain": False,
+    },
+    {
+        "id": "ine_prj_seccion",
+        "institution": "INE Marco Geográfico Electoral",
+        "name": "Shapefile Secciones Electorales Sinaloa (.prj)",
+        "url": "https://raw.githubusercontent.com/emagar/mxDistritos/master/mapasComparados/sec/shp/sec2021/sin/SECCION.prj",
+        "dest": "SECCION.prj",
+        "verify_ssl": True,
+        "official_domain": False,
     },
 ]
 
 
 def fetch_all(force: bool = False) -> None:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
-    headers = {"User-Agent": "Mozilla/5.0 (MapaElectoralAhome/1.0)"}
+    headers = {"User-Agent": "Mozilla/5.0 (MapaElectoralAhome/1.1)"}
 
     print(f"[01_fetch_data] Carpeta destino: {RAW_DIR}")
     for item in SOURCES:
@@ -108,7 +136,7 @@ def fetch_all(force: bool = False) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Descarga insumos electorales y cartográficos de Ahome 2024.")
+    parser = argparse.ArgumentParser(description="Descarga insumos electorales y cartográficos oficiales de Ahome 2024.")
     parser.add_argument("--force", action="store_true", help="Fuerza la redescarga aunque existan en caché.")
     args = parser.parse_args()
     try:
