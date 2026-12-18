@@ -37,11 +37,9 @@ def main() -> int:
 
     fetch_mod = _load_module("fetch_data", ROOT_DIR / "scripts" / "01_fetch_data.py")
     build_mod = _load_module("build_dataset", ROOT_DIR / "scripts" / "02_build_dataset.py")
-    df02_mod = _load_module("build_df02", ROOT_DIR / "scripts" / "03_build_df02_integration.py")
 
     fetch_mod.fetch_all(force=args.force)
     build_mod.build_all()
-    df02_mod.build_df02_and_comparison()
 
     elapsed = time.perf_counter() - t0
     print("=" * 72)
