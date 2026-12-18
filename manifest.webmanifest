@@ -1,0 +1,31 @@
+{
+  "name": "Atlas Electoral Ahome 2024",
+  "short_name": "Alcaldía Ahome",
+  "description": "Mapa electoral y actas por sección del Ayuntamiento de Ahome 2024 (IEES / INE).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0c0d0e",
+  "theme_color": "#0c0d0e",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "./assets/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

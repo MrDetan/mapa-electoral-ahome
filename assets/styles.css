@@ -87,7 +87,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 9px 18px;
+  padding: calc(9px + env(safe-area-inset-top, 0px)) 18px 9px;
   min-height: 58px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-light);

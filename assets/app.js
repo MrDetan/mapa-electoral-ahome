@@ -1461,5 +1461,28 @@
     }
   }
 
-  document.addEventListener("DOMContentLoaded", bootstrap);
+  function setupPWAOffline() {
+    const applyBasemap = (target) => {
+      if (!state.map) return;
+      document.querySelectorAll(".basemap-btn").forEach((b) => b.classList.toggle("active", b.dataset.basemap === target));
+      Object.values(state.basemaps).forEach((layer) => state.map.removeLayer(layer));
+      document.getElementById("map").classList.toggle("map-dark-tiles", target === "dark");
+      if (target !== "none" && state.basemaps[target]) state.basemaps[target].addTo(state.map);
+    };
+
+    window.addEventListener("offline", () => applyBasemap("none"));
+    window.addEventListener("online", () => applyBasemap("dark"));
+    if (navigator.onLine === false) applyBasemap("none");
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    bootstrap();
+    setupPWAOffline();
+  });
 })();
