@@ -618,6 +618,15 @@ def _transform_coords(coords: Any, transformer: Transformer) -> Any:
     if isinstance(coords[0], (int, float)):
         lon, lat = transformer.transform(coords[0], coords[1])
         return [round(lon, 5), round(lat, 5)]
+    if coords and isinstance(coords[0], (list, tuple)) and coords[0] and isinstance(coords[0][0], (int, float)):
+        pts = [_transform_coords(c, transformer) for c in coords]
+        dedup: list[list[float]] = []
+        for pt in pts:
+            if not dedup or pt != dedup[-1]:
+                dedup.append(pt)
+        if len(dedup) >= 3 and dedup[0] != dedup[-1]:
+            dedup.append(dedup[0])
+        return dedup if len(dedup) >= 4 else pts
     return [_transform_coords(c, transformer) for c in coords]
 
 

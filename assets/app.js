@@ -68,6 +68,7 @@
     prioQuery: "",
     actasQuery: "",
     actasFilter: "ALL",
+    actasLimit: 200,
     activeView: "mapa",
     map: null,
     geoLayer: null,
@@ -76,6 +77,22 @@
     basemaps: {},
     fullBounds: null,
   };
+
+  // Comparativa Ana vs Alcaldía según base activa (Oficial o Post-Tribunal)
+  function getComp(props) {
+    const c = props && props.comparativa_df02_ayun;
+    if (!c) return null;
+    return state.mode === "post" && c.post ? c.post : c;
+  }
+
+  function getCompSummary() {
+    const s = state.resumen && state.resumen.comparativa_ahome_477;
+    if (!s) return null;
+    return state.mode === "post" && s.post ? s.post : s;
+  }
+
+  const escHtml = (s) =>
+    String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
   function getPartyInfoMap() {
     return PARTY_INFO_BY_ELEC[state.election] || PARTY_INFO_BY_ELEC.ayun;
@@ -204,7 +221,7 @@
       case "padron":
         return pickRampColor(props.lista_nominal, [400, 700, 1000, 1400], ["#F1F5F9", "#CBD5E1", "#94A3B8", "#475569", "#0F172A"]);
       case "comparativa": {
-        const c = props.comparativa_df02_ayun;
+        const c = getComp(props);
         if (!c) return "#334155";
         if (c.cruce_ganador === "SOLO_ANA_AYALA") return "#10B981";
         if (c.cruce_ganador === "AMBOS_MORENA") {
@@ -233,7 +250,7 @@
     if (state.focus === "COMPETIDA" && !(m.votos.total > 0 && m.margen_pct < 10.0)) return false;
     if (state.focus === "ALTA_ABST" && !(m.abstencion_pct > 48.0)) return false;
     if (state.focus === "SOLO_ANA") {
-      const c = props.comparativa_df02_ayun;
+      const c = getComp(props);
       if (!c || c.cruce_ganador !== "SOLO_ANA_AYALA") return false;
     }
     if (state.focus === "ANULADAS" && !(props.casillas_anuladas > 0)) return false;
@@ -304,7 +321,7 @@
       metricLabel = "Lista Nominal";
       metricVal = `${fmtInt.format(props.lista_nominal)} elect.`;
     } else if (state.layer === "comparativa") {
-      const c = props.comparativa_df02_ayun;
+      const c = getComp(props);
       metricLabel = "Ana Ayala vs Alcaldía";
       if (!c) {
         metricVal = "Juan José Ríos (solo DF 02)";
@@ -405,14 +422,17 @@
         ["#CBD5E1", "< 700"],
       ];
     } else if (state.layer === "comparativa") {
+      const cs = getCompSummary();
+      const d = (cs && cs.desglose_cruce_ganador) || {};
+      const otros = (d.SOLO_ALCALDIA || 0) + (d.OTRO || 0);
       title = "Ana Ayala vs. Alcaldía";
-      sub = "Cruce 477 secciones de Ahome";
+      sub = `Cruce 477 secciones · ${state.mode === "post" ? "Post-Tribunal" : "Oficial"}`;
       rows = [
-        ["#10B981", "Ganó Ana / Perdió Alcaldía (123)"],
+        ["#10B981", `Ganó Ana / Perdió Alcaldía (${d.SOLO_ANA_AYALA || 0})`],
         ["#6E132F", "Ambos Morena · Ana +8 pts o más"],
         ["#B03058", "Ambos Morena · Parejo (< 8 pts)"],
-        ["#1D4ED8", "Ambos Coalición Opositora (63)"],
-        ["#F59E0B", "Solo Alcaldía / Otro (5)"],
+        ["#1D4ED8", `Ambos Coalición Opositora (${d.AMBOS_OPOSICION || 0})`],
+        ["#F59E0B", `Solo Alcaldía / Otro (${otros})`],
       ];
     }
 
@@ -646,7 +666,7 @@
 
   function renderTableroComparison() {
     const compGrid = document.getElementById("tablero-comp-grid");
-    const comp = state.resumen && state.resumen.comparativa_ahome_477;
+    const comp = getCompSummary();
     if (!compGrid || !comp) return;
 
     const soloAna = (comp.desglose_cruce_ganador && comp.desglose_cruce_ganador.SOLO_ANA_AYALA) || 0;
@@ -814,7 +834,7 @@
 
     // Comparativa sección por sección (Ana Ayala vs Alcaldía)
     const compBox = document.getElementById("sec-comp-box");
-    const c = props.comparativa_df02_ayun;
+    const c = getComp(props);
     if (c) {
       const sign = c.dif_votos_ana_vs_ayun >= 0 ? "+" : "";
       const diffCol = c.dif_votos_ana_vs_ayun >= 0 ? "#6EE7B7" : "#FCA5A5";
@@ -1066,8 +1086,10 @@
       if (sortKey === "abstencion") return b.m.abstencion_votos - a.m.abstencion_votos;
       if (sortKey === "ln") return b.props.lista_nominal - a.props.lista_nominal;
       if (sortKey === "dif_ana") {
-        const da = a.props.comparativa_df02_ayun ? a.props.comparativa_df02_ayun.dif_votos_ana_vs_ayun : -99999;
-        const db = b.props.comparativa_df02_ayun ? b.props.comparativa_df02_ayun.dif_votos_ana_vs_ayun : -99999;
+        const ca = getComp(a.props);
+        const cb = getComp(b.props);
+        const da = ca ? ca.dif_votos_ana_vs_ayun : -99999;
+        const db = cb ? cb.dif_votos_ana_vs_ayun : -99999;
         return db - da;
       }
       if (sortKey === "morena_votos") return b.m.votos.morena - a.m.votos.morena;
@@ -1089,7 +1111,7 @@
         const pillCol = isMor ? "#FDA4AF" : isOpo ? "#93C5FD" : "#FCD34D";
         const pillTxt = isMor ? "MOR" : isOpo ? "COAL" : (PARTY_INFO[m.ganador] || {}).short || m.ganador;
 
-        const c = props.comparativa_df02_ayun;
+        const c = getComp(props);
         let compCell = "—";
         if (c) {
           const s = c.dif_votos_ana_vs_ayun >= 0 ? "+" : "";
@@ -1132,6 +1154,7 @@
     const flat = [];
     for (const f of state.geojson.features) {
       const p = f.properties;
+      if (!passesMapGeoScope(p)) continue;
       for (const c of p.casillas_detalle || []) {
         if (filt === "ANULADAS" && !c.anulada) continue;
         if (filt === "ESPECIALES" && !c.especial) continue;
@@ -1143,34 +1166,54 @@
       }
     }
 
+    // Mesa de Voto Anticipado (cómputo municipal/distrital) para que el total de actas cuadre con la fuente oficial
+    const va = state.resumen && state.resumen.mesa_voto_anticipado;
+    const showVa = va && va.casillas > 0 && filt === "ALL" && !q && isUnfilteredFullScope();
+    if (showVa) {
+      flat.push({
+        p: { seccion: "—", colonia: "Mesa de Voto Anticipado", localidad: "Cómputo sin sección territorial" },
+        c: { casilla: "VA", ln: 0, morena: va.morena, oposicion: va.oposicion, mc: va.mc, total: va.total, anticipado: true },
+      });
+    }
+
     const subEl = document.getElementById("actas-count-sub");
     if (subEl) {
       const elLbl = state.election === "df02" ? "Dip. Fed. 02 INE" : "Ayuntamiento IEES";
-      subEl.textContent = `${fmtInt.format(flat.length)} actas territoriales · ${elLbl}.`;
+      subEl.textContent = `${fmtInt.format(flat.length)} actas · ${elLbl}.`;
     }
 
-    const slice = flat.slice(0, 250);
+    const slice = flat.slice(0, state.actasLimit);
+    const moreBar = document.getElementById("actas-more");
+    if (moreBar) {
+      const remaining = flat.length - slice.length;
+      moreBar.classList.toggle("hidden", remaining <= 0);
+      document.getElementById("actas-more-text").textContent = `Mostrando ${fmtInt.format(slice.length)} de ${fmtInt.format(flat.length)} actas`;
+    }
     tbody.innerHTML = slice
       .map(({ p, c }) => {
         const rowCls = c.anulada ? "cas-anulada" : "";
         const badges = [
           c.anulada ? `<span class="cas-badge anul">ANULADA</span>` : "",
           c.especial ? `<span class="cas-badge esp">ESP</span>` : "",
+          c.anticipado ? `<span class="cas-badge va">VA</span>` : "",
         ].join("");
+        const jumpBtn = c.anticipado
+          ? ""
+          : `<button type="button" class="btn-mini-jump" data-jump-sec="${p.seccion}">Mapa</button>`;
         return `
           <tr class="${rowCls}">
             <td class="rk-sec">${p.seccion}</td>
-            <td class="mono"><strong>${c.casilla}</strong>${badges}</td>
+            <td class="mono"><strong>${escHtml(c.casilla)}</strong>${badges}</td>
             <td>
-              <span class="rk-col" title="${p.colonia}">${p.colonia}</span>
-              <span class="rk-loc">${p.localidad}</span>
+              <span class="rk-col" title="${escHtml(p.colonia)}">${escHtml(p.colonia)}</span>
+              <span class="rk-loc">${escHtml(p.localidad)}</span>
             </td>
-            <td class="num">${c.especial ? "—" : fmtInt.format(c.ln)}</td>
+            <td class="num">${c.especial || c.anticipado ? "—" : fmtInt.format(c.ln)}</td>
             <td class="num">${fmtInt.format(c.morena)}</td>
             <td class="num">${fmtInt.format(c.oposicion)}</td>
             <td class="num">${fmtInt.format(c.mc)}</td>
             <td class="num"><strong>${fmtInt.format(c.total)}</strong></td>
-            <td class="num"><button type="button" class="btn-mini-jump" data-jump-sec="${p.seccion}">Mapa</button></td>
+            <td class="num">${jumpBtn}</td>
           </tr>`;
         })
       .join("");
@@ -1264,24 +1307,8 @@
       document.querySelectorAll(".party-pill").forEach((b) => b.classList.toggle("active", b.dataset.party === "morena"));
     }
 
-    const dlSelects = [document.getElementById("filter-dl"), document.getElementById("tab-filter-dl")];
-    for (const sel of dlSelects) {
-      if (!sel) continue;
-      let opt2 = sel.querySelector('option[value="2"]');
-      if (isDf02 && !opt2) {
-        opt2 = document.createElement("option");
-        opt2.value = "2";
-        opt2.textContent = "DL 02";
-        sel.insertBefore(opt2, sel.children[1]);
-      } else if (!isDf02 && opt2) {
-        if (state.dl === "2") state.dl = "ALL";
-        opt2.remove();
-        sel.value = state.dl;
-      }
-    }
-
     document.getElementById("btn-zoom-df02").classList.toggle("hidden", !isDf02);
-    document.getElementById("opt-actas-all").textContent = isDf02 ? "Todas (730 territ.)" : "Todas (716)";
+    document.getElementById("opt-actas-all").textContent = isDf02 ? "Todas (731)" : "Todas (716)";
     document.getElementById("opt-actas-anul").textContent = isDf02 ? "1 Anulada TEPJF (7-B)" : "11 Anuladas TESIN";
     document.getElementById("opt-focus-anuladas").textContent = isDf02 ? "Anulada TEPJF (Secc. 7)" : "Anuladas TESIN (11)";
   }
@@ -1349,9 +1376,8 @@
       }
     }
     renderSectionDetail(secId);
-    if (window.innerWidth <= 1024) {
-      document.getElementById("intel-panel").classList.add("open");
-      document.getElementById("btn-mobile-panel").setAttribute("aria-expanded", "true");
+    if (window.innerWidth <= 1024 && state.setPanelOpen) {
+      state.setPanelOpen(true);
     }
   }
 
@@ -1425,7 +1451,7 @@
       const m = getActiveMetrics(p);
       if (!matchesFilters(p, m)) continue;
       const v = m.votos;
-      const c = p.comparativa_df02_ayun;
+      const c = getComp(p);
       lines.push(
         [
           p.seccion,
@@ -1577,8 +1603,7 @@
     document.getElementById("btn-home").addEventListener("click", () => {
       const wasOnMap = state.activeView === "mapa";
       switchView("mapa");
-      document.getElementById("intel-panel").classList.remove("open");
-      document.getElementById("btn-mobile-panel").setAttribute("aria-expanded", "false");
+      if (state.setPanelOpen) state.setPanelOpen(false);
       if (wasOnMap && state.map) {
         setMapGeoScope(state.election === "df02" ? "ALL" : "AHOME");
         state.map.setView([25.81, -108.99], 12);
@@ -1702,10 +1727,20 @@
 
     document.getElementById("actas-search").addEventListener("input", (e) => {
       state.actasQuery = e.target.value;
+      state.actasLimit = 200;
       renderActasTable();
     });
     document.getElementById("actas-filter").addEventListener("change", (e) => {
       state.actasFilter = e.target.value;
+      state.actasLimit = 200;
+      renderActasTable();
+    });
+    document.getElementById("btn-actas-more").addEventListener("click", () => {
+      state.actasLimit += 300;
+      renderActasTable();
+    });
+    document.getElementById("btn-actas-all").addEventListener("click", () => {
+      state.actasLimit = 100000;
       renderActasTable();
     });
     document.getElementById("actas-tbody").addEventListener("click", (e) => {
@@ -1729,12 +1764,19 @@
     const mobileBtn = document.getElementById("btn-mobile-panel");
     const closePanelBtn = document.getElementById("btn-close-panel");
     const panelEl = document.getElementById("intel-panel");
+    const backdropEl = document.getElementById("panel-backdrop");
     const setPanelOpen = (open) => {
       panelEl.classList.toggle("open", open);
+      if (backdropEl) backdropEl.classList.toggle("open", open);
       mobileBtn.setAttribute("aria-expanded", String(open));
     };
+    state.setPanelOpen = setPanelOpen;
     mobileBtn.addEventListener("click", () => setPanelOpen(!panelEl.classList.contains("open")));
     if (closePanelBtn) closePanelBtn.addEventListener("click", () => setPanelOpen(false));
+    if (backdropEl) backdropEl.addEventListener("click", () => setPanelOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && panelEl.classList.contains("open")) setPanelOpen(false);
+    });
 
     const legendBtn = document.getElementById("btn-toggle-legend");
     const legendEl = document.getElementById("map-legend");
@@ -1765,8 +1807,13 @@
       });
     }
 
+    let resizeTimer = null;
     window.addEventListener("resize", () => {
-      if (state.map) state.map.invalidateSize();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.map) state.map.invalidateSize();
+        if (window.innerWidth > 1024 && state.setPanelOpen) state.setPanelOpen(false);
+      }, 120);
     });
   }
 

@@ -531,6 +531,15 @@ def _transform_coords(coords: Any, transformer: Transformer) -> Any:
     if isinstance(coords[0], (int, float)):
         lon, lat = transformer.transform(coords[0], coords[1])
         return [round(lon, 5), round(lat, 5)]
+    if coords and isinstance(coords[0], (list, tuple)) and coords[0] and isinstance(coords[0][0], (int, float)):
+        pts = [_transform_coords(c, transformer) for c in coords]
+        dedup: list[list[float]] = []
+        for pt in pts:
+            if not dedup or pt != dedup[-1]:
+                dedup.append(pt)
+        if len(dedup) >= 3 and dedup[0] != dedup[-1]:
+            dedup.append(dedup[0])
+        return dedup if len(dedup) >= 4 else pts
     return [_transform_coords(c, transformer) for c in coords]
 
 
@@ -760,11 +769,17 @@ def build_df02_and_comparison() -> None:
 
     df02_features: list[dict[str, Any]] = []
     cross_counts: Counter[str] = Counter()
+    cross_counts_post: Counter[str] = Counter()
     sum_ana_ahome = 0
     sum_ayun_mor_ahome = 0
     sum_df02_tot_ahome = 0
     sum_ayun_tot_ahome = 0
     sec_ana_above = 0
+    sum_ana_ahome_post = 0
+    sum_ayun_mor_ahome_post = 0
+    sum_df02_tot_ahome_post = 0
+    sum_ayun_tot_ahome_post = 0
+    sec_ana_above_post = 0
 
     for sec in sorted(elec_by_sec.keys()):
         if sec in ahome_by_sec:
@@ -824,6 +839,31 @@ def build_df02_and_comparison() -> None:
             if dif_votos > 0:
                 sec_ana_above += 1
 
+            # Post-Tribunal comparison (Post-TESIN vs Post-TEPJF)
+            ap_post = ap["post_tesin"]
+            ay_p_mor = ap_post["votos"]["morena"]
+            ay_p_opo = ap_post["votos"]["oposicion"]
+            ay_p_tot = ap_post["votos"]["total"]
+            ay_p_pct = ap_post["pct_morena"]
+            ay_p_win = ap_post["ganador"]
+
+            df_p_mor = ptepjf["morena"]
+            df_p_opo = ptepjf["oposicion"]
+            df_p_tot = ptepjf["total"]
+            df_p_pct = m_tepjf["pct_morena"]
+            df_p_win = m_tepjf["ganador"]
+
+            dif_p_votos = df_p_mor - ay_p_mor
+            dif_p_pts = round(df_p_pct - ay_p_pct, 2)
+            cruce_p = _classify_cross_winner(ay_p_win, df_p_win)
+            cross_counts_post[cruce_p] += 1
+            sum_ana_ahome_post += df_p_mor
+            sum_ayun_mor_ahome_post += ay_p_mor
+            sum_df02_tot_ahome_post += df_p_tot
+            sum_ayun_tot_ahome_post += ay_p_tot
+            if dif_p_votos > 0:
+                sec_ana_above_post += 1
+
             comp_cross = {
                 "ayun_morena_votos": ayun_mor,
                 "ayun_oposicion_votos": ayun_opo,
@@ -838,6 +878,21 @@ def build_df02_and_comparison() -> None:
                 "dif_votos_ana_vs_ayun": dif_votos,
                 "dif_pts_ana_vs_ayun": dif_pts,
                 "cruce_ganador": cruce,
+                "post": {
+                    "ayun_morena_votos": ay_p_mor,
+                    "ayun_oposicion_votos": ay_p_opo,
+                    "ayun_total_votos": ay_p_tot,
+                    "ayun_morena_pct": ay_p_pct,
+                    "ayun_ganador": ay_p_win,
+                    "df02_morena_votos": df_p_mor,
+                    "df02_oposicion_votos": df_p_opo,
+                    "df02_total_votos": df_p_tot,
+                    "df02_morena_pct": df_p_pct,
+                    "df02_ganador": df_p_win,
+                    "dif_votos_ana_vs_ayun": dif_p_votos,
+                    "dif_pts_ana_vs_ayun": dif_p_pts,
+                    "cruce_ganador": cruce_p,
+                },
             }
             ap["municipio"] = "Ahome"
             ap["comparativa_df02_ayun"] = comp_cross
@@ -924,9 +979,22 @@ def build_df02_and_comparison() -> None:
         "pct_alcaldia_morena_en_ahome": round(sum_ayun_mor_ahome / max(1, sum_ayun_tot_ahome) * 100.0, 2),
         "secciones_ana_supera_alcaldia": sec_ana_above,
         "desglose_cruce_ganador": dict(cross_counts),
+        "post": {
+            "secciones_comparadas_ahome": 477,
+            "votos_ana_ayala_en_ahome": sum_ana_ahome_post,
+            "votos_alcaldia_morena_en_ahome": sum_ayun_mor_ahome_post,
+            "diferencia_votos_ana_vs_alcaldia_en_ahome": sum_ana_ahome_post - sum_ayun_mor_ahome_post,
+            "pct_ana_ayala_en_ahome": round(sum_ana_ahome_post / max(1, sum_df02_tot_ahome_post) * 100.0, 2),
+            "pct_alcaldia_morena_en_ahome": round(sum_ayun_mor_ahome_post / max(1, sum_ayun_tot_ahome_post) * 100.0, 2),
+            "secciones_ana_supera_alcaldia": sec_ana_above_post,
+            "desglose_cruce_ganador": dict(cross_counts_post),
+        },
     }
 
     auditoria_df02 = _build_df02_audit_manifest(tot_computo, tot_post_tepjf, annulled_labels)
+    (OUT_DIR / "distrito02_auditoria_fuentes_2024.json").write_text(
+        json.dumps(auditoria_df02, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
     df02_resumen = {
         "distrito_federal": "02 Distrito Electoral Federal (Los Mochis)",
@@ -965,18 +1033,29 @@ def build_df02_and_comparison() -> None:
     df02_geo_path.write_text(json.dumps(df02_geojson_obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     df02_res_path.write_text(json.dumps(df02_resumen, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    # Bundle JS unificado sin servidor para funcionamiento offline y en GitHub Pages
+    # Bundle JS optimizado: deduplica las 477 geometrías compartidas entre Ahome y DF02 (ahorra ~1.4 MB)
+    shared_df02_props = {}
+    extra_df02_features = []
+    for feat in df02_features:
+        s = feat["properties"]["seccion"]
+        if s in ahome_by_sec:
+            shared_df02_props[str(s)] = feat["properties"]
+        else:
+            extra_df02_features.append(feat)
+
     bundle_js_path = OUT_DIR / "ahome_bundle.js"
     bundle_js_path.write_text(
-        "window.__AHOME_GEOJSON__ = "
+        "window.__AHOME_GEOJSON__="
         + json.dumps(ahome_geo, ensure_ascii=False, separators=(",", ":"))
-        + ";\nwindow.__AHOME_RESUMEN__ = "
+        + ";\nwindow.__AHOME_RESUMEN__="
         + json.dumps(ahome_res, ensure_ascii=False, separators=(",", ":"))
-        + ";\nwindow.__DF02_GEOJSON__ = "
-        + json.dumps(df02_geojson_obj, ensure_ascii=False, separators=(",", ":"))
-        + ";\nwindow.__DF02_RESUMEN__ = "
+        + ";\nwindow.__DF02_RESUMEN__="
         + json.dumps(df02_resumen, ensure_ascii=False, separators=(",", ":"))
-        + ";\n",
+        + ";\n(function(){var sp="
+        + json.dumps(shared_df02_props, ensure_ascii=False, separators=(",", ":"))
+        + ",ex="
+        + json.dumps(extra_df02_features, ensure_ascii=False, separators=(",", ":"))
+        + ",fs=[];for(var i=0,af=window.__AHOME_GEOJSON__.features;i<af.length;i++){var s=af[i].properties.seccion;if(sp[s])fs.push({type:'Feature',properties:sp[s],geometry:af[i].geometry});}for(var j=0;j<ex.length;j++)fs.push(ex[j]);fs.sort(function(a,b){return a.properties.seccion-b.properties.seccion;});window.__DF02_GEOJSON__={type:'FeatureCollection',features:fs};})();\n",
         encoding="utf-8",
     )
 

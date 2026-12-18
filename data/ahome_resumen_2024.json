@@ -188,7 +188,7 @@
     }
   ],
   "auditoria": {
-    "generado_utc": "2026-12-17 22:24:47 UTC",
+    "generado_utc": "2026-12-17 22:34:43 UTC",
     "estado_verificacion": "CUADRE EXACTO 100.00% (0 VOTOS DE DIFERENCIA)",
     "actas_totales_ahome": 716,
     "secciones_territoriales": 477,
@@ -375,6 +375,22 @@
       "SOLO_ANA_AYALA": 123,
       "AMBOS_MORENA": 286,
       "OTRO": 3
+    },
+    "post": {
+      "secciones_comparadas_ahome": 477,
+      "votos_ana_ayala_en_ahome": 100765,
+      "votos_alcaldia_morena_en_ahome": 82103,
+      "diferencia_votos_ana_vs_alcaldia_en_ahome": 18662,
+      "pct_ana_ayala_en_ahome": 50.14,
+      "pct_alcaldia_morena_en_ahome": 42.35,
+      "secciones_ana_supera_alcaldia": 422,
+      "desglose_cruce_ganador": {
+        "OTRO": 4,
+        "AMBOS_OPOSICION": 63,
+        "SOLO_ANA_AYALA": 130,
+        "SOLO_ALCALDIA": 2,
+        "AMBOS_MORENA": 278
+      }
     }
   }
 }

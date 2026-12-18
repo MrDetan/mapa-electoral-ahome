@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c0d0e" />
   <title>Atlas Electoral Ahome 2024</title>
   <meta name="description" content="Mapa electoral por sección de Ahome y Distrito Federal 02 Sinaloa (Ayuntamiento 2024 y Diputación Federal Ana Ayala). Resultados oficiales IEES / INE." />
 
@@ -62,11 +63,11 @@
       </nav>
 
       <div class="topbar-actions">
-        <div class="segmented-mode" id="election-switch" role="group" aria-label="Elección 2024">
-          <button type="button" class="elec-btn active" data-election="ayun" title="Ayuntamiento de Ahome 2024 (IEES)">
+        <div class="segmented-mode" id="election-switch" role="group" aria-label="Cambiar entre mapa de Alcaldía y Diputación Federal">
+          <button type="button" class="elec-btn active" data-election="ayun" title="Mapa de votación Ayuntamiento de Ahome 2024 (IEES)">
             Alcaldía
           </button>
-          <button type="button" class="elec-btn" data-election="df02" title="Diputación Federal Distrito 02 Sinaloa — Ana Ayala (INE)">
+          <button type="button" class="elec-btn" data-election="df02" title="Mapa de votación Diputación Federal Distrito 02 — Ana Ayala (INE)">
             Dip. Fed. 02
           </button>
         </div>
@@ -169,6 +170,8 @@
             </div>
           </div>
         </div>
+
+        <div id="panel-backdrop" class="panel-backdrop" aria-hidden="true"></div>
 
         <!-- Ficha lateral limpia -->
         <aside class="intel-panel" id="intel-panel">
@@ -273,6 +276,7 @@
               <label for="tab-filter-dl">Distrito:</label>
               <select id="tab-filter-dl">
                 <option value="ALL">Todos</option>
+                <option value="2">DL 02</option>
                 <option value="3">DL 03</option>
                 <option value="4">DL 04</option>
                 <option value="5">DL 05</option>
@@ -396,6 +400,7 @@
             <label for="filter-dl">Distrito:</label>
             <select id="filter-dl">
               <option value="ALL">Todos</option>
+              <option value="2">DL 02</option>
               <option value="3">DL 03</option>
               <option value="4">DL 04</option>
               <option value="5">DL 05</option>
@@ -534,6 +539,13 @@
             <tbody id="actas-tbody"></tbody>
           </table>
         </div>
+        <div id="actas-more" class="table-more-bar hidden">
+          <span id="actas-more-text"></span>
+          <div class="audit-callout-actions">
+            <button type="button" id="btn-actas-more" class="btn-secondary">Ver más</button>
+            <button type="button" id="btn-actas-all" class="btn-secondary">Ver todas</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -611,11 +623,12 @@
   </div>
 
   <script
+    defer
     src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
-  <script src="./data/ahome_bundle.js"></script>
-  <script src="./assets/app.js"></script>
+  <script defer src="./data/ahome_bundle.js"></script>
+  <script defer src="./assets/app.js"></script>
 </body>
 </html>
